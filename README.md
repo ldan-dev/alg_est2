@@ -28,6 +28,12 @@
 # Concepts
 - concept
 
+
+# compile code:  
+``g++ hello.cpp -o hello``   
+
+``.\hello arg1 arg2 arg3``
+
 # Resources
 - [text](link)
 - [text](link)
