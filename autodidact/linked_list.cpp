@@ -31,6 +31,7 @@ class LinkedList{
 
 public:
     Node<T>* head; // 1st element
+    Node<T>* tail; // last element
     int size = 0; // n of elements
 
     // LinkedList(Node<T> head){
@@ -81,21 +82,20 @@ public:
     }
 
     // add a Node in index position. return 1 if success otherwise 0
-    // int addN(T val, int index){
+    int addN(T val, int index){
 
-    //     // ERROR: index out of limits
-    //     if (index < 0 || index > size) return 0; 
+        // ERROR: index out of limits
+        if (index < 0 || index > size) return 0; 
 
-    //     if (index == 0)  addFirst(T val);
+        if (index == 0)  addFirst(val);
         
-    //     else if (index < size){
-    //         //
-    //     }
+        else if (index < size){
+            // move index positions
+        }
+        else addLast(val);
 
-    //     else addLast(T val);
-
-    //     return 1; // todo paso bien
-    // }
+        return 1; // todo paso bien
+    }
 
 
     // void addFirst(T val){
@@ -114,7 +114,24 @@ public:
     void addFirst(T val) {
         // elegant version: no if needed because if head is null, the new node always will point to null
 
-        head = new Node<T>{val, head};
+        Node<T>* newNode = new Node<T>(val, head); // head could be null or the real head
+        head = newNode;
+
+        if (size == 0)
+            tail = head; // there's no elements, so the head is the tail (1 element)
+        size++;
+    }
+
+
+    void addLast(T val) {
+        Node<T>* newNode = new Node<T>(val, NULL);
+        if (head == NULL) { // there's no head, create the head
+            head = newNode;
+            tail = newNode; // cuz there's only 1 node (the head) the tail is the head (newNode)
+        } else {
+            tail->next = newNode;
+            tail = newNode;
+        }
         size++;
     }
 
@@ -143,17 +160,17 @@ int main() {
 
     llist.addFirst(11);
     llist.addFirst(10);
-    // llist.push(11);
+    llist.addLast(13);
     // llist.push(12);
     // llist.push(13);
     // llist.push(14);
     // llist.push(15);
 
-    llist.print();
-
     std::cout << "last: " << llist.getLast()->value << "\n";
     std::cout << "head: " << llist.head->value << "\n";
     std::cout << "size: " << llist.size << "\n";
-
+    
+    llist.print();
+    
     return 0;
 }
