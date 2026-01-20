@@ -67,6 +67,72 @@ public:
         }
     }
 
+
+    // add a Node in index position. return 1 if success otherwise 0
+    int addN(T val, int index){
+
+        // ERROR: index out of limits
+        if (index < 0 || index > size) return 0; 
+
+        if (index == 0)  addFirst(val);
+        
+        else if (index < size){
+            // move index positions
+
+            int n;
+            while (condition)
+            {
+                /* code */
+            }
+            
+
+        }
+        else addLast(val);
+
+        return 1; // todo paso bien
+    }
+
+    
+    // add to the begining
+    void addFirst(T val){
+        if(head == NULL){ // there's no head, let's create the head
+            head = new Node<T>(val, NULL);
+            tail = head; // there's no elements, so the head is the tail (1 element)
+        }
+        else{ // there's a head, so we should insert the new head
+            Node<T>* newHead = new Node(val, head);
+            head = newHead;            
+        }
+        size++;
+    }
+
+    // add to the begining
+    // void addFirst(T val) {
+    //     // elegant version: no if needed because if head is null, the new node always will point to null
+
+    //     Node<T>* newNode = new Node<T>(val, head); // head could be null or the real head
+    //     head = newNode;
+
+    //     if (size == 0)
+    //         tail = head; // there's no elements, so the head is the tail (1 element)
+    //     size++;
+    // }
+
+
+    // add to the end
+    void addLast(T val) {
+        Node<T>* newNode = new Node<T>(val, NULL);
+
+        if (head == NULL) { // there's no head, create the head
+            head = newNode;
+            tail = newNode; // cuz there's only 1 node (the head) the tail is the head (newNode)
+        } else {
+            tail->next = newNode; // add the new node
+            tail = newNode; // update tail
+        }
+        size++;
+    }
+
     // add to the end
     void push(T val){
         Node<T>* newNode = new Node<T>(val, NULL);
@@ -81,58 +147,22 @@ public:
         size++;
     }
 
-    // add a Node in index position. return 1 if success otherwise 0
-    int addN(T val, int index){
+    Node<T>* getN(int index){
 
-        // ERROR: index out of limits
-        if (index < 0 || index > size) return 0; 
+        if(index < 0 || index >= size) return NULL; // index out of limits
 
-        if (index == 0)  addFirst(val);
+        Node<T>* current = head;
+        if (current == NULL) return NULL; // there're no nodes
         
-        else if (index < size){
-            // move index positions
+        if (index == size - 1) return tail; // last element
+
+        int n = 0;
+        while(current != NULL && n < index)
+        {
+            current = current->next;
+            n++;
         }
-        else addLast(val);
-
-        return 1; // todo paso bien
-    }
-
-
-    // void addFirst(T val){
-    //     if(head == NULL){ // there's no head, let's create the head
-
-    //         head = new Node<T>(val, NULL);
-    //     }
-    //     else{ // there's a head, so we should insert the new head
-    //         Node<T>* newHead = new Node(val, head);
-    //         head = newHead;            
-    //     }
-    //     size++;
-    // }
-
-    // add to the begining
-    void addFirst(T val) {
-        // elegant version: no if needed because if head is null, the new node always will point to null
-
-        Node<T>* newNode = new Node<T>(val, head); // head could be null or the real head
-        head = newNode;
-
-        if (size == 0)
-            tail = head; // there's no elements, so the head is the tail (1 element)
-        size++;
-    }
-
-
-    void addLast(T val) {
-        Node<T>* newNode = new Node<T>(val, NULL);
-        if (head == NULL) { // there's no head, create the head
-            head = newNode;
-            tail = newNode; // cuz there's only 1 node (the head) the tail is the head (newNode)
-        } else {
-            tail->next = newNode;
-            tail = newNode;
-        }
-        size++;
+        return current; // if index=0, returns the head
     }
 
     Node<T>* getLast(){
