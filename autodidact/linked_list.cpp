@@ -20,11 +20,15 @@ class Node
 public:
     T value;
     Node<T>* next;
+
     Node(T value, Node<T>* next) { 
         this->value = value;
         this->next = next;
     }
+
+    Node(){}
 };
+
 
 template <typename T>
 class LinkedList{
@@ -34,36 +38,47 @@ public:
     Node<T>* tail; // last element
     int size = 0; // n of elements
 
-    // LinkedList(Node<T> head){
-    //     this->head = head;
-    // }
-
     LinkedList(T val){
         this->head = new Node<T>(val, NULL);
+        this->tail = head;
         this->size = 1;
     }
 
     LinkedList(){
         head = NULL;
+        tail = NULL;
+        size = 0;
+    }
+
+    //destructor: free memory
+    ~LinkedList(){
+
+        Node<T>* current = head;
+
+        while (current != NULL)
+        {
+            Node<T>* next = current->next;
+            delete current;
+            current = next;
+        }
+        head = NULL;
+        tail = NULL;
         size = 0;
     }
 
     void print(){
-        
-        // Node<T> = head;
         if (head == NULL)
-        {
             std::cout << "lista vacia" << "\n";
-        }
         else{
             Node<T>* current = head;
 
+            std::cout << "[";
             while(current != NULL)
             {
-                std::cout << current->value << "\n";
+                std::cout << current->value << ", ";
                 current = current->next;
-            }
-            
+            }            
+            std::cout << "]\n";
         }
     }
 
@@ -79,14 +94,18 @@ public:
         else if (index < size){
             // move index positions
 
-            int n;
-            while (condition)
-            {
-                /* code */
-            }
+            Node<T>* previous = getN(index - 1);
             
+            Node<T>* newNode = new Node(val, previous->next); // newNode->next =
+            previous->next = newNode;
 
+            size++;
+            // Node<T> newNode = Node(); // newNode->next =
+            // newNode.value = val;
+            // newNode.next = previous->next;
+            // previous->next = newNode;
         }
+        
         else addLast(val);
 
         return 1; // todo paso bien
@@ -106,19 +125,6 @@ public:
         size++;
     }
 
-    // add to the begining
-    // void addFirst(T val) {
-    //     // elegant version: no if needed because if head is null, the new node always will point to null
-
-    //     Node<T>* newNode = new Node<T>(val, head); // head could be null or the real head
-    //     head = newNode;
-
-    //     if (size == 0)
-    //         tail = head; // there's no elements, so the head is the tail (1 element)
-    //     size++;
-    // }
-
-
     // add to the end
     void addLast(T val) {
         Node<T>* newNode = new Node<T>(val, NULL);
@@ -133,20 +139,11 @@ public:
         size++;
     }
 
-    // add to the end
     void push(T val){
-        Node<T>* newNode = new Node<T>(val, NULL);
-
-        Node<T>* last = getLast();
-
-        if (last != NULL) { // if there's a last, there will be a new last: the newNode
-            last->next = newNode;
-        } else {
-            head = newNode; // there's no nodes, so newNode is the first
-        }
-        size++;
+        addLast(val);
     }
 
+    // get the node with 'index'
     Node<T>* getN(int index){
 
         if(index < 0 || index >= size) return NULL; // index out of limits
@@ -165,16 +162,21 @@ public:
         return current; // if index=0, returns the head
     }
 
+
     Node<T>* getLast(){
-        Node<T>* current = head;
-        if (current == NULL) return NULL;
-        
-        while(current->next != NULL)
-        {
-            current = current->next;
-        }
-        return current;
+        return this->tail;
     }
+
+    // Node<T>* getLast(){
+    //     Node<T>* current = head;
+    //     if (current == NULL) return NULL;
+        
+    //     while(current->next != NULL)
+    //     {
+    //         current = current->next;
+    //     }
+    //     return current;
+    // }
 
 };
 
@@ -191,6 +193,8 @@ int main() {
     llist.addFirst(11);
     llist.addFirst(10);
     llist.addLast(13);
+    llist.addLast(14);
+    llist.addLast(15);
     // llist.push(12);
     // llist.push(13);
     // llist.push(14);
@@ -200,7 +204,16 @@ int main() {
     std::cout << "head: " << llist.head->value << "\n";
     std::cout << "size: " << llist.size << "\n";
     
+    std::cout << "print:" << "\n";
     llist.print();
     
+    int n = 3;
+    std::cout << "get(" << n << ") = " << llist.getN(n)->value << "\n";
+
+    std::cout << "add(100," << n << "):" << "\n";
+    llist.addN(100, n);
+
+    llist.print();
+
     return 0;
 }
