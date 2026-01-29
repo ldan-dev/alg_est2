@@ -83,23 +83,26 @@ public:
 
     //  Return the top item without removing.
     // args
-    // if index = -1 OR unespecified return the top (head)
+    // if index = 0 OR unespecified return the top (head)
     // otherwise return an element in the specified index
-    Node<T>* peek(int index = -1){
-        if (index == -1)  return top;
+    Node<T>* peek(size_t index = 0){
+        if (index == 0)  return top;
         
-        if (index < 0 || index >= size)
+        if ( index >= size) // index < 0 --> size t es unsigned int, asi que ya no se valida
         {
             throw std::runtime_error("Invalid index!");
         }
         // move to index position and return element
         
         Node<T>* current = this->top;
-        for (int i = 0; i < index; i++)
+        size_t i = 0;
+        while (current!= nullptr && i < index)
         {
             current = current->next;
+            i++;
         }
         
+        return current;
     }
 
 
@@ -132,6 +135,9 @@ int main() {
     myStack.push(5);
 
     myStack.print();
+
+    int i = 2;
+    std::cout << "peek(" << i << ") = " << myStack.peek(i)->value << "\n";
 
     return 0;
 }
