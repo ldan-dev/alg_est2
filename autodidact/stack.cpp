@@ -85,7 +85,22 @@ public:
     // args
     // if index = -1 OR unespecified return the top (head)
     // otherwise return an element in the specified index
-    Node<T>* peek(int index = -1){}
+    Node<T>* peek(int index = -1){
+        if (index == -1)  return top;
+        
+        if (index < 0 || index >= size)
+        {
+            throw std::runtime_error("Invalid index!");
+        }
+        // move to index position and return element
+        
+        Node<T>* current = this->top;
+        for (int i = 0; i < index; i++)
+        {
+            current = current->next;
+        }
+        
+    }
 
 
     void print(){

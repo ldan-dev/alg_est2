@@ -69,9 +69,7 @@ public:
     int& operator[](size_t i){
 
         if (i >= _size)
-        {
             throw std::runtime_error("Invalid index!");
-        }        
 
         return this->_data[i];
     }
