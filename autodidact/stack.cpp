@@ -57,7 +57,7 @@ public:
     }
     
     Stack(T val){ 
-        this->top = new Node(val);
+        this->top = new Node<T>(val);
         this->size = 1;
      }
 
@@ -81,9 +81,12 @@ public:
     // remove from the top
     Node<T>* pop(){
 
-        Node<T>* newTop = peek(1); // previous element: 0->top, 1->2nd element, 2->3rd element...
+        if (this->size == 0) return nullptr;        
+
+        // Node<T>* newTop = peek(1); // previous element: 0->top, 1->2nd element, 2->3rd element...
         Node<T>* oldTop = this->top;
-        this->top = newTop;
+        this->top = this->top->next;
+        this->size--;
         return oldTop;
     }
 
@@ -119,7 +122,7 @@ public:
         while(current != nullptr)
         {
             std::cout << current->value;
-            if(i < this->size - 2) std::cout << " -> ";
+            if(i < this->size - 1) std::cout << " -> ";
             current = current->next;
             i++;
         }
@@ -127,9 +130,16 @@ public:
     }
 
     ~Stack(){
-        
+        Node<T>* current = top;
+        while(current != nullptr)
+        {
+            Node<T>* next = current->next;
+            delete current;
+            current = next;
+        }
+        this->size = 0;
+        this->top = nullptr;
     }
-
 
 };
 
@@ -146,7 +156,7 @@ int main() {
     myStack.print();
 
     int i = 2;
-    std::cout << "peek(" << i << ") = " << myStack.peek( myStack.size - 1 )->value << "\n";
+    std::cout << "peek(" << i << ") = " << myStack.peek( i )->value << "\n";
 
     std::cout << "pop = " << myStack.pop()->value << "\n";
 
