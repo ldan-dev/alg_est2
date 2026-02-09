@@ -129,6 +129,21 @@ public:
         std::cout << "\n";
     }
 
+    // // Constructor copia
+    // // Stack(const Stack &newStack){
+    // Stack(Stack &newStack){
+    //     newStack.size = 0;
+    //     newStack.top = nullptr;
+
+    //     Node<T>* current = this->top;
+    //     while (current != nullptr)
+    //     {
+    //         newStack.push(current->value);
+    //         current = current->next;
+    //     }
+        
+    // }
+
     ~Stack(){
         Node<T>* current = top;
         while(current != nullptr)
@@ -162,5 +177,10 @@ int main() {
 
     myStack.print();
     
+    Stack newStack = myStack;
+    
+    // std::cout << newStack.top << "\n";
+    newStack.print();
+
     return 0;
 }
