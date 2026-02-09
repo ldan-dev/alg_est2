@@ -105,8 +105,7 @@ public:
             // newNode.next = previous->next;
             // previous->next = newNode;
         }
-        
-        else addLast(val);
+        else { addLast(val); } // index>=size
 
         return 1; // todo paso bien
     }
@@ -119,7 +118,7 @@ public:
             tail = head; // there's no elements, so the head is the tail (1 element)
         }
         else{ // there's a head, so we should insert the new head
-            Node<T>* newHead = new Node(val, head);
+            Node<T>* newHead = new Node(val, head); // newHead->next = oldHead;
             head = newHead;            
         }
         size++;

@@ -44,7 +44,7 @@ public:
 
 template <typename T>
 
-// LIFO: Last In- First Out
+// LIFO: Last In First Out
 class Stack{ 
 
 public:
@@ -79,7 +79,13 @@ public:
     }
 
     // remove from the top
-    Node<T>* pop(){}
+    Node<T>* pop(){
+
+        Node<T>* newTop = peek(1); // previous element: 0->top, 1->2nd element, 2->3rd element...
+        Node<T>* oldTop = this->top;
+        this->top = newTop;
+        return oldTop;
+    }
 
     //  Return the top item without removing.
     // args
@@ -108,11 +114,14 @@ public:
 
     void print(){
 
+        size_t i=0;
         Node<T>* current = top;
         while(current != nullptr)
         {
-            std::cout << current->value << ", ";
+            std::cout << current->value;
+            if(i < this->size - 2) std::cout << " -> ";
             current = current->next;
+            i++;
         }
         std::cout << "\n";
     }
@@ -137,7 +146,11 @@ int main() {
     myStack.print();
 
     int i = 2;
-    std::cout << "peek(" << i << ") = " << myStack.peek(i)->value << "\n";
+    std::cout << "peek(" << i << ") = " << myStack.peek( myStack.size - 1 )->value << "\n";
 
+    std::cout << "pop = " << myStack.pop()->value << "\n";
+
+    myStack.print();
+    
     return 0;
 }
