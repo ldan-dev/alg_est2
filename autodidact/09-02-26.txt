@@ -21,7 +21,7 @@ preorder(node){ // node=root // empezamos por el root
 }
 
 // para borrar el arbol (liberar memoria)
-postorder(node){ // node=root // empezamos por el root
+(node){ // node=root // empezamos por el root
 
     if(node!=null){
         postorder(node->left) // 5 -> 1 -> | 

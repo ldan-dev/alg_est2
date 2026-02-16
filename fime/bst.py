@@ -1,4 +1,5 @@
 import csv
+import json
 
 class Nodo:
     """Nodo del árbol binario de búsqueda"""
@@ -150,6 +151,39 @@ class ArbolBinarioBusqueda:
         iterator = iter(tokens)
         self.raiz = self._deserializar_preorder(iterator)
 
+    def serializar_json(self, ruta_archivo):
+        """Serializa el árbol a un archivo JSON con estructura anidada.
+
+        El formato es más legible: cada nodo es un objeto con campos
+        `valor`, `izquierda` y `derecha`, donde hijos ausentes son `null`.
+        """
+        def nodo_a_dict(nodo):
+            if nodo is None:
+                return None
+            return {
+                'valor': nodo.valor,
+                'izquierda': nodo_a_dict(nodo.izquierda),
+                'derecha': nodo_a_dict(nodo.derecha),
+            }
+
+        with open(ruta_archivo, 'w', encoding='utf-8') as f:
+            json.dump(nodo_a_dict(self.raiz), f, ensure_ascii=False, indent=2)
+
+    def deserializar_json(self, ruta_archivo):
+        """Reconstruye el árbol desde el JSON creado por `serializar_json`."""
+        def dict_a_nodo(d):
+            if d is None:
+                return None
+            nodo = Nodo(d['valor'])
+            nodo.izquierda = dict_a_nodo(d.get('izquierda'))
+            nodo.derecha = dict_a_nodo(d.get('derecha'))
+            return nodo
+
+        with open(ruta_archivo, encoding='utf-8') as f:
+            data = json.load(f)
+
+        self.raiz = dict_a_nodo(data)
+
     def _deserializar_preorder(self, iterator):
         """Helper recursivo que consume el iterador y reconstruye nodos.
 
@@ -258,3 +292,13 @@ if __name__ == "__main__":
     nuevo_bst = ArbolBinarioBusqueda()
     nuevo_bst.deserializar_csv(csv_path)
     print(f"Recorrido In-Order del árbol deserializado: {nuevo_bst.inorder()}")
+
+    # Ejemplo JSON (más legible)
+    json_path = 'bst_serializado.json'
+    print(f"\nSerializando árbol a JSON legible en {json_path}...")
+    bst.serializar_json(json_path)
+
+    print("Reconstruyendo árbol desde JSON en nueva instancia...")
+    otro_bst = ArbolBinarioBusqueda()
+    otro_bst.deserializar_json(json_path)
+    print(f"Recorrido In-Order del árbol deserializado desde JSON: {otro_bst.inorder()}")
