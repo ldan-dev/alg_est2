@@ -566,10 +566,11 @@ class BSTApp:
 
         if not encontrado:
             self._msg(f"✗ Valor {valor} no encontrado")
+            await asyncio.sleep(self.delay * 2)
+            self.bst.reset_colores()
+            self._redibujar()
 
-        await asyncio.sleep(self.delay * 2)
-        self.bst.reset_colores()
-        self._redibujar()
+        # Si se encontró, el nodo queda en verde hasta la siguiente acción
         self.animando = False
 
     async def _animar_eliminacion(self, valor: int):
