@@ -13,6 +13,7 @@ DESCRIPTION: Visualizador interactivo de Árbol Binario de Búsqueda (BST) con F
 import flet as ft
 import flet.canvas as cv
 import asyncio
+from collections import deque
 
 
 # ======================== CONSTANTES ========================
@@ -29,6 +30,7 @@ class Colores:
     ENCONTRADO = "#2E7D32"   # Verde - nodo encontrado / completado
     ELIMINADO  = "#C62828"   # Rojo - nodo a eliminar
     INSERTADO  = "#7B1FA2"   # Púrpura - nodo recién insertado
+    BFS        = "#00ACC1"   # Cyan - recorrido en anchura
     ARISTA     = "#546E7A"   # Gris azulado - aristas
     FONDO      = "#1E1E2E"   # Fondo de la app
     CANVAS_BG  = "#262637"   # Fondo del canvas
@@ -159,6 +161,42 @@ class BSTVisual:
         yield from self.postorder_gen(nodo.izquierda)
         yield from self.postorder_gen(nodo.derecha)
         yield nodo
+
+    # ---- BFS: recorrido en anchura (generadores para animación) ----
+
+    def bfs_iterativo_gen(self):
+        """Generador BFS iterativo: usa una cola (deque) y un ciclo."""
+        if self.raiz is None:
+            return
+        cola = deque([self.raiz])
+        while cola:
+            actual = cola.popleft()
+            yield actual
+            if actual.izquierda is not None:
+                cola.append(actual.izquierda)
+            if actual.derecha is not None:
+                cola.append(actual.derecha)
+
+    def bfs_recursivo_gen(self):
+        """Generador BFS recursivo: recorre nivel por nivel sin cola explícita."""
+        altura = self._altura(self.raiz)
+        for nivel in range(1, altura + 1):
+            yield from self._visitar_nivel_gen(self.raiz, nivel)
+
+    def _altura(self, nodo) -> int:
+        if nodo is None:
+            return 0
+        return 1 + max(self._altura(nodo.izquierda), self._altura(nodo.derecha))
+
+    def _visitar_nivel_gen(self, nodo, nivel):
+        """Produce los nodos que están exactamente en el nivel dado."""
+        if nodo is None:
+            return
+        if nivel == 1:
+            yield nodo
+        else:
+            yield from self._visitar_nivel_gen(nodo.izquierda, nivel - 1)
+            yield from self._visitar_nivel_gen(nodo.derecha, nivel - 1)
 
     # ---- Cálculo de posiciones ----
 
@@ -388,6 +426,19 @@ class BSTApp:
                 on_click=self._handler_recorrido("preorder")),
             ft.OutlinedButton("PostOrder", style=ob,
                 on_click=self._handler_recorrido("postorder")),
+        ], spacing=8, alignment=ft.MainAxisAlignment.CENTER, wrap=True)
+
+        # Botones de recorrido en anchura (BFS)
+        bfs_style = ft.ButtonStyle(
+            side=ft.BorderSide(1, "#00ACC1"), color="#00ACC1",
+            shape=ft.RoundedRectangleBorder(radius=8),
+        )
+        fila_bfs = ft.Row([
+            ft.Text("Anchura (BFS):", color=Colores.SUBTEXTO, size=14),
+            ft.OutlinedButton("BFS Iterativo", style=bfs_style,
+                on_click=self._handler_recorrido("bfs_iterativo")),
+            ft.OutlinedButton("BFS Recursivo", style=bfs_style,
+                on_click=self._handler_recorrido("bfs_recursivo")),
             ft.Container(width=20),
             ft.Text("Velocidad:", color=Colores.SUBTEXTO, size=14),
             self.slider,
@@ -422,6 +473,7 @@ class BSTApp:
                 color=Colores.TEXTO, text_align=ft.TextAlign.CENTER),
             fila_ops,
             fila_rec,
+            fila_bfs,
             self.log,
             canvas_box,
         ], expand=True, spacing=12,
@@ -503,10 +555,10 @@ class BSTApp:
         if self.animando:
             return
         self.bst = BSTVisual()
-        for v in [50, 30, 70, 20, 40, 60, 80, 10, 25, 35, 45]:
+        for v in [7, 5, 14, 1, 3, 20, 19, 67, 59, 81]:
             self.bst.insertar(v)
         self._redibujar()
-        self._msg("Ejemplo cargado: [50, 30, 70, 20, 40, 60, 80, 10, 25, 35, 45]")
+        self._msg("Ejemplo cargado: [7, 5, 14, 1, 3, 20, 19, 67, 59, 81]")
 
     # ---------- Animaciones ----------
 
@@ -600,19 +652,26 @@ class BSTApp:
         self._redibujar()
 
         generadores = {
-            "inorder":   self.bst.inorder_gen,
-            "preorder":  self.bst.preorder_gen,
-            "postorder": self.bst.postorder_gen,
+            "inorder":        self.bst.inorder_gen,
+            "preorder":       self.bst.preorder_gen,
+            "postorder":      self.bst.postorder_gen,
+            "bfs_iterativo":  self.bst.bfs_iterativo_gen,
+            "bfs_recursivo":  self.bst.bfs_recursivo_gen,
         }
         nombres = {
-            "inorder":   "InOrder (Izq → Raíz → Der)",
-            "preorder":  "PreOrder (Raíz → Izq → Der)",
-            "postorder": "PostOrder (Izq → Der → Raíz)",
+            "inorder":        "InOrder (Izq → Raíz → Der)",
+            "preorder":       "PreOrder (Raíz → Izq → Der)",
+            "postorder":      "PostOrder (Izq → Der → Raíz)",
+            "bfs_iterativo":  "BFS Iterativo (por niveles, con cola)",
+            "bfs_recursivo":  "BFS Recursivo (por niveles, sin cola)",
         }
+
+        # Color diferente para BFS
+        es_bfs = tipo.startswith("bfs")
 
         orden = []
         for nodo in generadores[tipo]():
-            nodo.color = Colores.VISITANDO
+            nodo.color = Colores.BFS if es_bfs else Colores.VISITANDO
             self._redibujar()
             self._msg(f"{nombres[tipo]}: visitando {nodo.valor}")
             await asyncio.sleep(self.delay)
