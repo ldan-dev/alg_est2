@@ -1,0 +1,17 @@
+{
+  "valor": 60,
+  "izquierda": {
+    "valor": 40,
+    "izquierda": null,
+    "derecha": null
+  },
+  "derecha": {
+    "valor": 70,
+    "izquierda": null,
+    "derecha": {
+      "valor": 80,
+      "izquierda": null,
+      "derecha": null
+    }
+  }
+}
