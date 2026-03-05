@@ -102,21 +102,97 @@ class AVLTRee():
         
         return node
 
-    def insert(self, root:Node, value):
-        """  Docstring for insert  """
+    def _insert(self, root:Node, value):
+        if not root:
+            return Node(value)
+        elif value < root.value:
+            root.left = self._insert(root.left, value)
+        elif value > root.value:
+            root.right = self._insert(root.right, value)
+
+
         root.height = 1 + max(self.height(root.left), self.height(root.right))
+
         return self.rebalance(root)
 
-    def delete(self, root:Node, value):
-        """  Docstring for delete  """
+    def _delete(self, root:Node, value):
+        if not root:
+            return root
+
+        if value < root.value:
+            root.left = self._delete(root.left, value)
+        elif value > root.value:
+            root.right = self._delete(root.right, value)
+        else:
+            if not root.left:
+                temp = root.right
+                return temp
+            elif not root.right:
+                temp = root.left
+                return temp
+
+            temp = self.min_value_node(root.right)
+            root.value = temp.value
+            root.right = self._delete(root.right, temp.value)
+
+        if not root:
+            return root
+
         root.height = 1 + max(self.height(root.left), self.height(root.right))
+
         return self.rebalance(root)
+
+    
+    def insert(self, value:Node):
+        self.root = self._insert(self.root, value)
+
+    def delete(self, value:Node):
+        self.root = self._delete(self.root, value)
+
+    def inorder(self):
+        self._inorder(self.root)
+        print()
+
+    def _inorder(self, node:Node):
+        if node:
+            self._inorder(node.left)
+            print(node.value, end=" ")
+            self._inorder(node.right)
+
+    def preorder(self):
+        self._preorder(self.root)
+        print()
+
+    def _preorder(self, node:Node):
+        if node:
+            print(node.value, end=" ")
+            self._preorder(node.left)
+            self._preorder(node.right)
+
+    def postorder(self):
+        self._postorder(self.root)
+        print()
+
+    def _postorder(self, node:Node):
+        if node:
+            self._postorder(node.left)
+            self._postorder(node.right)
+            print(node.value, end=" ")
 
 def main():
-    """  Docstring for main  """
+    tree = AVLTRee()
 
+    tree.insert(10)
+    tree.insert(2)
+    tree.insert(15)
+    tree.insert(1)
+    tree.insert(3)
+    tree.insert(5)
+    # tree.delete(10)
 
-
+    tree.inorder()
+    tree.preorder()
+    tree.postorder()
 
 if __name__ == "__main__":
     main()

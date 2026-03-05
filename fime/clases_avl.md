@@ -27,3 +27,19 @@ Another example,
 
 
 ![alt text](image-4.png)
+
+![alt text](image-5.png)
+------------
+## 05-03-26
+
+```cpp
+
+Node* rotateR(Node* node){
+    Node* left = node->left; 
+    Node* right = node->right; 
+    
+    left->right = node;
+    node->left = right;
+}
+
+```
