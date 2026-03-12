@@ -9,7 +9,7 @@ class Nodo:
         self.izquierda = None  # Hijo izquierdo (valores menores)
         self.derecha = None    # Hijo derecho (valores mayores)
 
-class ArbolByinarioBusqueda:
+class ArbolBinarioBusqueda:
     """arbol Binario de Búsqueda (BST)"""
     def __init__(self):
         self.raiz = None  # Raiz del arbol

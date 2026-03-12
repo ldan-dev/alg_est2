@@ -76,6 +76,7 @@ class AVLTRee():
 
         return y
     
+    # double rotation when we rotate and we lose the bst property (> Node < )
     def left_right_rotate(self, z:Node):
         """  Docstring for left_right_rotate  """
         z.left = self.left_rotate(z.left)
