@@ -9,7 +9,7 @@ DESCRIPTION:
 """
 
 from __future__ import annotations
-from typing import Optional
+from typing import Optional, Any
 
 # from typing import overload, Any
 
@@ -20,7 +20,7 @@ class Node:
     """
 
     def __init__(
-        self, value=None, left: Optional[Node] = None, right: Optional[Node] = None
+        self, value: Any, left: Optional[Node] = None, right: Optional[Node] = None
     ):
         # def __init__(self, value=None, left: "Node" = None, right: "Node" = None):
         if left is not None and not isinstance(left, Node):
