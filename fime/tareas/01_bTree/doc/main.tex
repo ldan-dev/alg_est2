@@ -122,30 +122,6 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Introducción}
 
-Los \textbf{B-Trees} (árboles B) son una de las estructuras de datos más fundamentales en la
-informática moderna, diseñados específicamente para sistemas que deben almacenar y recuperar
-grandes volúmenes de datos de manera eficiente, con especial énfasis en minimizar las operaciones
-de entrada/salida en dispositivos de almacenamiento secundario~\cite{knuth1998,cormen2009}.
-
-Propuestos originalmente por Rudolf Bayer y Edward McCreight en 1972 en los laboratorios de Boeing,
-los B-Trees surgen como respuesta a una necesidad práctica: los árboles binarios de búsqueda
-tradicionales resultan ineficientes cuando la estructura no cabe íntegramente en memoria RAM y debe
-ser consultada desde un disco duro~\cite{bayer1972}.
-
-La característica principal que diferencia a un B-Tree de otros árboles de búsqueda es que sus
-nodos pueden almacenar \emph{múltiples claves} y tener \emph{múltiples hijos}, lo que reduce
-considerablemente la altura del árbol y, con ello, el número de accesos a disco necesarios para
-cualquier operación.
-
-Esta investigación analiza sus propiedades formales, las operaciones que soporta, sus complejidades
-en tiempo, sus variantes más relevantes, así como sus aplicaciones en el mundo real. Adicionalmente,
-se presenta una implementación funcional en Python que ilustra el comportamiento de cada operación.
-
-\newpage
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Explicación}
-
 \subsection{¿Qué es un B-Tree?}
 
 Un B-Tree de \textbf{orden} $t$ (también llamado \emph{grado mínimo} $t$) es un árbol de búsqueda
@@ -357,33 +333,6 @@ La implementación se divide en dos archivos Python ubicados en la carpeta \text
 
 \newpage
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Conclusión}
-
-Los B-Trees representan una de las soluciones más elegantes y duraderas de la informática: un árbol
-de búsqueda que, a diferencia de sus contrapartes binarias, se adapta naturalmente a las
-restricciones de los sistemas de almacenamiento secundario. Su diseño —nodos con múltiples claves,
-alta ramificación y balance perfecto de altura— resulta en un número mínimo de accesos a disco para
-cualquier operación, lo que explica su dominio en bases de datos y sistemas de archivos desde hace
-más de cinco décadas.
-
-A nivel de complejidad, todas las operaciones fundamentales (búsqueda, inserción, eliminación y
-actualización) operan en tiempo $\mathcal{O}(\log n)$ tanto en el caso promedio como en el peor
-caso, una garantía que estructuras no balanceadas como el BST clásico no pueden ofrecer. Su ventaja
-sobre los árboles AVL o rojo-negro en contextos de disco no radica en la complejidad asintótica,
-sino en la \emph{constante} que multiplica ese logaritmo: al poder almacenar decenas o cientos de
-claves por nodo, la altura del árbol —y con ella el número de lecturas de disco— se reduce
-drásticamente.
-
-Desde el punto de vista práctico, la implementación desarrollada en Python confirma la claridad
-conceptual del algoritmo. Las operaciones de división (\emph{split}) durante la inserción y de
-préstamo/fusión (\emph{borrow/merge}) durante la eliminación son los mecanismos que mantienen el
-balance del árbol de forma automática, sin necesidad de rotaciones complejas como en los árboles AVL.
-
-En conclusión, estudiar los B-Trees no solo aporta comprensión sobre cómo funcionan por dentro los
-sistemas que usamos cotidianamente (MySQL, PostgreSQL, SQLite, los sistemas de archivos de Linux y
-macOS), sino que también ilustra un principio fundamental del diseño de algoritmos: la estructura
-de datos debe alinearse con las características físicas del hardware donde opera.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Bibliografía

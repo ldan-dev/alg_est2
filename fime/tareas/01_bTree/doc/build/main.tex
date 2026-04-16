@@ -1,0 +1,342 @@
+\documentclass{report} % clase de documento
+
+% paquetes necesarios
+\usepackage{pdfpages} % Paquete para incluir PDFs
+\usepackage{fancyhdr} % Encabezado y pie de página
+\usepackage{geometry} % Márgenes del documento
+\usepackage[utf8]{inputenc} % Codificación de caracteres
+\usepackage[spanish]{babel} % Idioma del documento
+\usepackage{amsmath} % Paquete para escribir fórmulas matemáticas
+\usepackage{graphicx} % Paquete para incluir imágenes
+\usepackage{tikz} % Paquete para dibujar en LaTeX
+\usepackage[colorlinks, linkcolor=black]{hyperref} % Paquete para hipervínculos
+\usepackage{booktabs} % Tablas de alta calidad
+\usepackage{array}   % Columnas personalizadas en tablas
+\usepackage{xcolor}  % Colores
+\usepackage{listings}% Listados de código fuente
+\usepackage{listingsutf8}% Soporte UTF-8 en archivos externos para listings
+\usepackage{caption} % Personalización de pies de figura/tabla
+\usepackage{float}   % Control de posición de figuras y tablas
+\usepackage{enumitem}% Listas personalizadas
+\usepackage{biblatex}% Bibliografía
+\addbibresource{references.bib}
+
+% ----- Estilo de listings (código Python) -----
+\definecolor{codebg}{rgb}{0.97,0.97,0.97}
+\definecolor{codeframe}{rgb}{0.75,0.75,0.75}
+\definecolor{keywordcolor}{rgb}{0.0,0.3,0.65}
+\definecolor{commentcolor}{rgb}{0.3,0.5,0.3}
+\definecolor{stringcolor}{rgb}{0.65,0.1,0.1}
+
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    inputencoding=utf8,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\bfseries\color{keywordcolor},
+    commentstyle=\itshape\color{commentcolor},
+    stringstyle=\color{stringcolor},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    tabsize=4,
+    captionpos=b,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+             {Ú}{{\'U}}1 {Ñ}{{\~N}}1 {→}{{$\to$}}1
+}
+\lstset{style=pythonstyle}
+
+% configuración de los hipervínculos del documento (colores)
+\hypersetup{
+    colorlinks=true, % false: boxed links; true: colored links
+    linkcolor=black, % color of internal links
+    citecolor=black, % color of links to bibliography
+    filecolor=black, % color of file links
+    urlcolor=blue    % color of external links
+}
+
+\geometry{margin=1in} % Márgenes de las páginas
+
+% configuración de los encabezados y pies de página
+\pagestyle{fancy} % Encabezado y pie de página
+\fancyhead{} % Limpia el encabezado
+\fancyhead[L]{Leonardo Daniel Aviña Neri} % Encabezado a la izquierda
+\fancyhead[R]{UNIVERSIDAD DE GUANAJUATO} % Encabezado a la derecha
+
+\begin{document} % Inicio del documento
+
+\begin{titlepage} % Portada
+
+    \begin{flushleft}
+        \includegraphics[width=0.4\textwidth]{../../img/logo_ug.png} % Logo de la universidad
+    \end{flushleft}
+
+    \begin{flushright}
+        \vspace{-1.6cm}
+        \textbf{UNIVERSIDAD DE GUANAJUATO}
+    \end{flushright}
+
+    \vspace{2cm}
+
+    \begin{center}
+        \textbf{\Huge Investigación: B-Trees} % Título en negritas y muy grande
+    \end{center}
+
+    \vspace{2cm}
+    
+    \begin{flushleft}
+        \hspace*{4cm}
+        \textbf{UDA: } Algoritmos y Estructuras de Datos 2 \\
+        \hspace*{4cm}
+        \textbf{DOCENTE: } Dr. Yair Alejandro Andrade Ambriz \\
+        \hspace*{4cm}
+        \textbf{ALUMNO: }Leonardo Daniel Aviña Neri \\
+        \hspace*{4cm}
+        \textbf{FECHA DE ENTREGA: }  26/03/2026 \\
+        \hspace*{4cm}
+        \textbf{CARRERA:} Licenciatura En Ingeniería De Datos \\
+        \hspace*{4cm}
+        E Inteligencia Artificial (LIDIA) \\
+    \end{flushleft}
+
+    \vfill
+
+    \begin{center}
+        \includegraphics[width=0.4\textwidth]{../../img/logo_grande.jpg} \\ % Imagen centrada al final
+        \vspace{0.3cm}
+        Semestre Enero-Junio \the\year \\
+        Campus Irapuato-Salamanca
+    \end{center}
+\end{titlepage}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% indice
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introducción}
+
+\subsection{¿Qué es un B-Tree?}
+
+Un B-Tree de \textbf{orden} $t$ (también llamado \emph{grado mínimo} $t$) es un árbol de búsqueda
+con múltiples claves por nodo que satisface las siguientes propiedades
+formales~\cite{cormen2009,sedgewick2011}:
+
+\begin{enumerate}[label=\arabic*.]
+    \item Cada nodo contiene a lo sumo $2t - 1$ claves.
+    \item Cada nodo, excepto la raíz, contiene al menos $t - 1$ claves.
+    \item La raíz contiene al menos $1$ clave (a menos que sea una hoja vacía).
+    \item Cada nodo interno tiene exactamente un hijo más que el número de claves que almacena.
+    \item Todas las hojas se encuentran en el mismo nivel (el árbol es perfectamente balanceado
+          en altura).
+    \item Las claves dentro de cada nodo están almacenadas en \textbf{orden ascendente}.
+    \item Las claves de un nodo actúan como separadores: para un nodo con claves
+          $k_1 < k_2 < \cdots < k_n$, el hijo $i$-ésimo contiene claves mayores que $k_{i-1}$ y
+          menores que $k_i$.
+\end{enumerate}
+
+La altura $h$ de un B-Tree con $n$ claves está acotada superiormente por:
+\[
+    h \leq \log_t \!\left(\frac{n+1}{2}\right)
+\]
+lo cual garantiza que todas las operaciones principales se ejecuten en tiempo $\mathcal{O}(\log n)$.
+
+\subsection{Propiedades Clave}
+
+\begin{itemize}
+    \item \textbf{Auto-balanceo:} El árbol se reorganiza automáticamente mediante divisiones
+          (\emph{split}) y fusiones (\emph{merge}) de nodos durante inserciones y eliminaciones,
+          sin intervención manual.
+    \item \textbf{Alta fanout:} Dado que un nodo puede almacenar hasta $2t-1$ claves, incluso
+          un árbol con millones de registros puede tener tan solo 3 o 4 niveles, haciendo el número
+          de lecturas de disco constante en la práctica.
+    \item \textbf{Acceso secuencial eficiente:} El recorrido en orden del árbol permite leer todos
+          los datos de forma ordenada en tiempo $\mathcal{O}(n)$.
+    \item \textbf{Generalización del BST:} Con $t=2$ se obtiene el árbol 2-3-4, un caso particular
+          del B-Tree donde los nodos tienen entre 1 y 3 claves.
+\end{itemize}
+
+\subsection{Operaciones Principales}
+
+\subsubsection{Búsqueda (\textit{Search})}
+
+La búsqueda en un B-Tree sigue el mismo principio que en un árbol binario de búsqueda, pero
+generalizado a múltiples claves por nodo. En cada nodo se realiza una búsqueda lineal (o binaria)
+entre las claves para determinar si la clave buscada se encuentra ahí, o en cuál de los hijos se
+debe continuar la búsqueda~\cite{cormen2009}. El proceso termina cuando se encuentra la clave o se
+alcanza una hoja sin haberla encontrado.
+
+\subsubsection{Inserción (\textit{Insert})}
+
+La inserción siempre ocurre en un nodo hoja. El algoritmo desciende desde la raíz hasta la hoja
+adecuada. Si durante el descenso encuentra un nodo \emph{lleno} ($2t-1$ claves), lo \textbf{divide}
+proactivamente: la clave mediana asciende al padre y el nodo se parte en dos. Esto garantiza que
+siempre hay espacio en el nodo hoja de destino~\cite{bayer1972}.
+
+Si la raíz misma está llena, se crea una nueva raíz vacía, se hace a la anterior su hijo, se divide
+y el árbol crece en altura un nivel.
+
+\subsubsection{Eliminación (\textit{Delete})}
+
+La eliminación es la operación más compleja. Se consideran dos casos principales:
+
+\begin{itemize}
+    \item \textbf{Clave en nodo hoja:} Se elimina directamente. Si el nodo queda con menos de
+          $t-1$ claves (\emph{underflow}), se toma prestada una clave de un hermano adyacente
+          mediante rotación, o bien se \textbf{fusiona} el nodo con su hermano y la clave separadora
+          del padre.
+    \item \textbf{Clave en nodo interno:} Se reemplaza por su predecesor en orden (máximo del
+          subárbol izquierdo) o su sucesor en orden (mínimo del subárbol derecho), y luego se
+          elimina esa clave del nodo hoja correspondiente~\cite{cormen2009}.
+\end{itemize}
+
+\subsubsection{Actualización (\textit{Update})}
+
+La actualización de una clave se implementa como una combinación de eliminación e inserción:
+se elimina la clave antigua y se inserta la nueva. Dado que las claves ordenan el árbol,
+una modificación directa podría violar la propiedad de orden.
+
+\subsection{Complejidades Temporales}
+
+Las tablas~\ref{tab:complexity} y~\ref{tab:space} presentan las complejidades de cada operación
+del B-Tree en función de $n$ (número de claves) y $t$ (grado mínimo).
+
+\begin{table}[H]
+    \centering
+    \caption{Complejidad temporal de las operaciones del B-Tree}
+    \label{tab:complexity}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Operación} & \textbf{Mejor caso} & \textbf{Caso promedio} & \textbf{Peor caso} \\
+        \midrule
+        Búsqueda  & $\mathcal{O}(1)^*$ & $\mathcal{O}(\log n)$ & $\mathcal{O}(\log n)$ \\
+        Inserción & $\mathcal{O}(1)^*$ & $\mathcal{O}(\log n)$ & $\mathcal{O}(\log n)$ \\
+        Eliminación & $\mathcal{O}(1)^*$ & $\mathcal{O}(\log n)$ & $\mathcal{O}(\log n)$ \\
+        Actualización & $\mathcal{O}(1)^*$ & $\mathcal{O}(\log n)$ & $\mathcal{O}(\log n)$ \\
+        Recorrido en orden & --- & $\mathcal{O}(n)$ & $\mathcal{O}(n)$ \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.3cm}
+
+    \footnotesize{${}^*$ El mejor caso ocurre cuando la clave buscada/insertada/eliminada
+    se encuentra en la raíz o en el primer nivel.}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Complejidad espacial del B-Tree}
+    \label{tab:space}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Aspecto} & \textbf{Complejidad} \\
+        \midrule
+        Espacio total de almacenamiento & $\mathcal{O}(n)$ \\
+        Espacio en la pila (búsqueda/inserción/eliminación) & $\mathcal{O}(\log n)$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Comparación de estructuras de búsqueda auto-balanceadas}
+    \label{tab:comparison}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Estructura} & \textbf{Búsqueda} & \textbf{Inserción} & \textbf{Eliminación}
+        & \textbf{Uso principal} \\
+        \midrule
+        BST (sin balanceo) & $\mathcal{O}(n)$ & $\mathcal{O}(n)$ & $\mathcal{O}(n)$
+        & Uso general \\
+        AVL Tree & $\mathcal{O}(\log n)$ & $\mathcal{O}(\log n)$ & $\mathcal{O}(\log n)$
+        & Búsquedas frecuentes \\
+        Red-Black Tree & $\mathcal{O}(\log n)$ & $\mathcal{O}(\log n)$ & $\mathcal{O}(\log n)$
+        & Mapas/conjuntos en RAM \\
+        \textbf{B-Tree} & $\mathcal{O}(\log n)$ & $\mathcal{O}(\log n)$ & $\mathcal{O}(\log n)$
+        & Disco/Bases de datos \\
+        B+ Tree & $\mathcal{O}(\log n)$ & $\mathcal{O}(\log n)$ & $\mathcal{O}(\log n)$
+        & DBMS (recorridos) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Variantes del B-Tree}
+
+Existen varias variantes del B-Tree que adaptan su diseño a necesidades específicas:
+
+\begin{itemize}
+    \item \textbf{B+ Tree:} Las claves de los nodos internos son solo separadores; todos los datos
+          reales se almacenan en las hojas, que además están enlazadas en una lista. Es el más usado
+          en DBMS (MySQL InnoDB, PostgreSQL) porque permite recorridos secuenciales muy eficientes.
+    \item \textbf{B* Tree:} Exige que los nodos estén al menos 2/3 llenos (en lugar de 1/2),
+          lo que mejora la utilización del espacio. En lugar de dividir un nodo lleno, redistribuye
+          claves con el hermano hasta que ambos estén llenos.
+    \item \textbf{B\#Tree:} Variante que mantiene las claves siempre al mismo nivel, útil en
+          implementaciones simples con paginación fija.
+    \item \textbf{2-3-4 Tree:} Caso especial de B-Tree con $t=2$. Cada nodo tiene entre 1 y 3
+          claves. Es isomórfico al árbol rojo-negro.
+\end{itemize}
+
+\subsection{Aplicaciones en el Mundo Real}
+
+Los B-Trees son una de las estructuras de datos más ampliamente desplegadas en producción:
+
+\begin{itemize}
+    \item \textbf{Bases de datos relacionales:} Motores como MySQL (InnoDB), PostgreSQL, Oracle
+          y SQL Server utilizan B+ Trees para sus índices, permitiendo consultas $O(\log n)$ sobre
+          millones de filas~\cite{ramakrishnan2003}.
+    \item \textbf{Sistemas de archivos:} Btrfs (Linux), ReiserFS, HFS+ (macOS) y NTFS (Windows)
+          utilizan B-Trees para organizar directorios y metadatos de archivos~\cite{wikipedia_btree}.
+    \item \textbf{Bases de datos embebidas:} SQLite almacena sus tablas e índices directamente
+          como B-Trees en un único archivo.
+    \item \textbf{Motores NoSQL:} MongoDB usa B-Trees en sus índices secundarios para búsquedas
+          eficientes sobre documentos JSON.
+    \item \textbf{Sistemas operativos:} Los gestores de memoria virtual utilizan variantes de
+          B-Trees para llevar registro de las regiones de memoria asignadas.
+    \item \textbf{Routers de red y DNS:} Se emplean para almacenar grandes tablas de enrutamiento
+          y registros DNS con consultas de baja latencia.
+\end{itemize}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Código}
+
+La implementación se divide en dos archivos Python ubicados en la carpeta \texttt{code/}:
+
+\begin{itemize}
+    \item \textbf{\texttt{BTree.py}}: Define las clases \texttt{BTreeNode} y \texttt{BTree} con
+          todos los métodos de búsqueda, inserción, actualización y eliminación.
+    \item \textbf{\texttt{main.py}}: Programa principal que importa \texttt{BTree} y demuestra
+          el uso de cada operación con salida en consola.
+\end{itemize}
+
+\subsection{BTree.py}
+
+\lstinputlisting[
+    caption={Implementación del B-Tree (BTree.py)},
+    label={lst:btree}
+]{../code/BTree.py}
+
+\newpage
+\subsection{main.py}
+
+\lstinputlisting[
+    caption={Programa principal de demostración (main.py)},
+    label={lst:main}
+]{../code/main.py}
+
+\newpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Bibliografía
+\newpage
+\printbibliography[title={Referencias}]
+
+\end{document}
