@@ -90,3 +90,48 @@ Metodo Hundir(nodo_actual):
         // Si no, intercambiamos y seguimos bajando
         IntercambiarValores(nodo_actual.valor, hijo_mayor.valor)
         nodo_actual = hijo_mayor
+
+
+```c
+
+flotar:
+1
+void heapifUp(index){
+    while(index > 0){
+        int parent_idx = (index - 1) / 2;
+        if(heap[index] > heap[parent_idx]){
+            swap(heap[index], heap[parent_idx]);
+            index = parent_idx;
+        } else {
+            break;
+        }
+    }
+} 
+
+```
+
+# Proyecto: Algoritmos de Grafos - Dijkstra y A*
+
+fecha de entrega: 28-05-2026
+
+grafo como mapa (de ciudades), van a tener pesos ( distancia...)
+
+interfaz grafica
+escoger punto A (partida) y B (llegada)
+dibujar el camino mas corto entre A y B
+
+usar alg. de Dijkstra y A* (el usuario puede elegir cual usar)
+
+priority queue para implementar ambos algoritmos (recorridos de arboles)
+
+- vale 4 puntos
+- A*
+- dijstra
+- GUI (patida, llegada, algoritmo)
+
+evaluacion:
+- examen 4
+- proyecto 4
+- practica arbol B: 2
+
+entregable reporte y codigo

@@ -1,123 +1,102 @@
-"""
-LEONARDO DANIEL AVIÑA NERI
-Fecha: 13/04/2026  (dd/mm/aaaa)
-MAJOR: LIDIA
-Universidad de Guanajuato - Campus Irapuato-Salamanca
-Email: ld.avinaneri@ugto.mx
-UDA:
-DESCRIPTION:
-priority queue implementation in python
-"""
-
-from typing import Optional, Any
-
-
-class Node:
-    def __init__(self, data: Any, priority):
-        self.data = data
-        self.priority = priority
-        self.next = None
-        self.previous = None
-
-
-# Priority Queue - Higher priority (lower num) items are dequeued first
 class PriorityQueue:
-    def __init__(self):
-        self.head: Optional[Node] = None
-        self.tail: Optional[Node] = None
-        self.size: int = 0
+	"""Simple binary-heap based priority queue.
 
-    # Add to the Tail
-    def enqueue(self, data, priority):
-        new_node = Node(data, priority)
+	By default this is a min-heap (smaller items have higher priority).
+	If `reverse=True` it acts like a max-heap (larger items have higher priority).
+	Items must be comparable with < and > (e.g., numbers or tuples (priority, value)).
+	"""
 
-        # If queue is empty
-        if self.is_empty():
-            self.head = new_node
-            self.tail = new_node
-            self.size += 1
-            return
+	def __init__(self, items=None, reverse: bool = False):
+		self._data = []
+		self._reverse = bool(reverse)
+		if items:
+			for it in items:
+				self.push(it)
 
-        # If new node has higher priority than head
-        if priority < self.head.priority:  # type: ignore
-            new_node.next = self.head
-            self.head.previous = new_node
-            self.head = new_node
-            self.size += 1
-            return
+	def _better(self, a, b):
+		return a > b if self._reverse else a < b
 
-        # find the position to insert based on priority
-        current = self.head
-        while current.next and current.next.priority <= priority:
-            current = current.next
+	def push(self, item):
+		self._data.append(item)
+		self._sift_up(len(self._data) - 1)
 
-        # insert new node
-        if current == self.tail:
-            self.tail.next = new_node
-            new_node.previous = self.tail
-            self.tail = new_node
-        else:
-            new_node.next = current.next
-            new_node.previous = current
-            current.next.previous = new_node
-            current.next = new_node
+	def pop(self):
+		if not self._data:
+			raise IndexError("pop from empty PriorityQueue")
+		# swap root with last and remove last
+		n = len(self._data)
+		if n == 1:
+			return self._data.pop()
+		self._data[0], self._data[-1] = self._data[-1], self._data[0]
+		item = self._data.pop()
+		self._sift_down(0)
+		return item
 
-        self.size += 1
+	def peek(self):
+		if not self._data:
+			raise IndexError("peek from empty PriorityQueue")
+		return self._data[0]
 
-    # remove the head
-    def dequeue(self):
-        if self.is_empty():
-            raise IndexError("Priority Queue is empty")
+	def _sift_up(self, idx):
+		while idx > 0:
+			parent = (idx - 1) // 2
+			if self._better(self._data[idx], self._data[parent]):
+				self._data[idx], self._data[parent] = self._data[parent], self._data[idx]
+				idx = parent
+			else:
+				break
 
-        data = self.head.data
-        priority = self.head.priority
+	def _sift_down(self, idx):
+		n = len(self._data)
+		while True:
+			left = 2 * idx + 1
+			right = left + 1
+			best = idx
+			if left < n and self._better(self._data[left], self._data[best]):
+				best = left
+			if right < n and self._better(self._data[right], self._data[best]):
+				best = right
+			if best == idx:
+				break
+			self._data[idx], self._data[best] = self._data[best], self._data[idx]
+			idx = best
 
-        self.head = self.head.next
+	def is_empty(self):
+		return len(self._data) == 0
 
-        if self.head is None:
-            self.tail = None
-        else:
-            self.head.previous = None
+	def __len__(self):
+		return len(self._data)
 
-        self.size -= 1
-        return priority, data
+	def clear(self):
+		self._data.clear()
 
-    # Return the front element without removing it
-    def front(self):
-        if self.is_empty():
-            raise IndexError("Priority Queue is empty")
-        return self.head.priority, self.head.data
+	def to_sorted_list(self):
+		"""Return a non-destructive sorted list of elements by priority.
 
-    def is_empty(self):
-        return self.head is None
+		For min-heap (default) returns ascending order; for max-heap returns descending.
+		"""
+		return sorted(self._data, reverse=self._reverse)
 
-    def size(self):
-        return self.size
-
-    def __str__(self):
-        if self.is_empty():
-            return "Priority Queue: []"
-
-        items = []
-        current = self.head
-        while current is not None:
-            items.append(f"({current.priority}, {current.data})")
-            current = current.next
-
-        return "Priority Queue: [" + ", ".join(items) + "]"
-
-
-def main():
-    p_queue = PriorityQueue()
-    p_queue.enqueue("To eat", -1)
-    p_queue.enqueue("Walk", 2)
-    p_queue.enqueue("Play Xbox", 3)
-    p_queue.enqueue("Sleep", 1)
-
-    print(p_queue)
-    print("Must important task: ", p_queue.dequeue())
-    print(p_queue)
+	def __repr__(self):
+		return f"PriorityQueue({self._data!r}, reverse={self._reverse})"
 
 
 if __name__ == "__main__":
-    main()
+	# Demo usage
+	print("Demo: PriorityQueue as min-heap (numbers)")
+	pq = PriorityQueue()
+	for x in [5, 1, 3, 4, 2]:
+		pq.push(x)
+	print("queue:", pq)
+	while not pq.is_empty():
+		print("pop ->", pq.pop())
+
+	print("\nDemo: PriorityQueue with (priority, value) tuples")
+	items = [(3, 'c'), (1, 'a'), (2, 'b'), (5, 'e'), (4, 'd')]
+	pq2 = PriorityQueue(items)
+	print("peek:", pq2.peek())
+	print("sorted non-destructive:", pq2.to_sorted_list())
+	print("pops:")
+	while pq2:
+		print(pq2.pop())
+
