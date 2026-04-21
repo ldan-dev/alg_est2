@@ -1,0 +1,523 @@
+\documentclass{report} % clase de documento
+
+% paquetes necesarios
+\usepackage{pdfpages} % Paquete para incluir PDFs
+\usepackage{fancyhdr} % Encabezado y pie de página
+\usepackage{geometry} % Márgenes del documento
+\usepackage[utf8]{inputenc} % Codificación de caracteres
+\usepackage[spanish]{babel} % Idioma del documento
+\usepackage{amsmath} % Paquete para escribir fórmulas matemáticas
+\usepackage{graphicx} % Paquete para incluir imágenes
+\usepackage{tikz} % Paquete para dibujar en LaTeX
+\usepackage[colorlinks, linkcolor=black]{hyperref} % Paquete para hipervínculos
+\usepackage{booktabs} % Tablas de alta calidad
+\usepackage{array}   % Columnas personalizadas en tablas
+\usepackage{xcolor}  % Colores
+\usepackage{listings}% Listados de código fuente
+\usepackage{listingsutf8}% Soporte UTF-8 en archivos externos para listings
+\usepackage{caption} % Personalización de pies de figura/tabla
+\usepackage{float}   % Control de posición de figuras y tablas
+\usepackage{enumitem}% Listas personalizadas
+\usepackage{biblatex}% Bibliografía
+\addbibresource{references.bib}
+
+% ----- Estilo de listings (código Python) -----
+\definecolor{codebg}{rgb}{0.97,0.97,0.97}
+\definecolor{codeframe}{rgb}{0.75,0.75,0.75}
+\definecolor{keywordcolor}{rgb}{0.0,0.3,0.65}
+\definecolor{commentcolor}{rgb}{0.3,0.5,0.3}
+\definecolor{stringcolor}{rgb}{0.65,0.1,0.1}
+
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    inputencoding=utf8,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\bfseries\color{keywordcolor},
+    commentstyle=\itshape\color{commentcolor},
+    stringstyle=\color{stringcolor},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    tabsize=4,
+    captionpos=b,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+             {Ú}{{\'U}}1 {Ñ}{{\~N}}1 {→}{{$\to$}}1
+}
+\lstset{style=pythonstyle}
+
+% configuración de los hipervínculos del documento (colores)
+\hypersetup{
+    colorlinks=true, % false: boxed links; true: colored links
+    linkcolor=black, % color of internal links
+    citecolor=black, % color of links to bibliography
+    filecolor=black, % color of file links
+    urlcolor=blue    % color of external links
+}
+
+\geometry{margin=1in} % Márgenes de las páginas
+
+% configuración de los encabezados y pies de página
+\pagestyle{fancy} % Encabezado y pie de página
+\fancyhead{} % Limpia el encabezado
+\fancyhead[L]{Leonardo Daniel Aviña Neri} % Encabezado a la izquierda
+\fancyhead[R]{UNIVERSIDAD DE GUANAJUATO} % Encabezado a la derecha
+
+\begin{document} % Inicio del documento
+
+\begin{titlepage} % Portada
+
+    \begin{flushleft}
+        \includegraphics[width=0.4\textwidth]{../../img/logo_ug.png} % Logo de la universidad
+    \end{flushleft}
+
+    \begin{flushright}
+        \vspace{-1.6cm}
+        \textbf{UNIVERSIDAD DE GUANAJUATO}
+    \end{flushright}
+
+    \vspace{2cm}
+
+    \begin{center}
+        \textbf{\Huge Proyecto final: Grafos aplicados en viajes} % Título en negritas y muy grande
+    \end{center}
+
+    \vspace{2cm}
+    
+    \begin{flushleft}
+        \hspace*{4cm}
+        \textbf{UDA: } Algoritmos y Estructuras de Datos 2 \\
+        \hspace*{4cm}
+        \textbf{DOCENTE: } Dr. Yair Alejandro Andrade Ambriz \\
+        \hspace*{4cm}
+        \textbf{ALUMNO: }Leonardo Daniel Aviña Neri \\
+        \hspace*{4cm}
+        \textbf{FECHA DE ENTREGA: }  28/05/2026 \\
+        \hspace*{4cm}
+        \textbf{CARRERA:} Licenciatura En Ingeniería De Datos \\
+        \hspace*{4cm}
+        E Inteligencia Artificial (LIDIA) \\
+    \end{flushleft}
+
+    \vfill
+
+    \begin{center}
+        \includegraphics[width=0.4\textwidth]{../../img/logo_grande.jpg} \\ % Imagen centrada al final
+        \vspace{0.3cm}
+        Semestre Enero-Junio \the\year \\
+        Campus Irapuato-Salamanca
+    \end{center}
+\end{titlepage}
+
+% fecha de entrega: 28-05-2026
+
+% grafo como mapa (de ciudades), van a tener pesos ( distancia...)
+
+% interfaz grafica
+% escoger punto A (partida) y B (llegada)
+% dibujar el camino mas corto entre A y B
+
+% usar alg. de Dijkstra y A* (el usuario puede elegir cual usar)
+
+% priority queue para implementar ambos algoritmos (recorridos de arboles)
+% - vale 4 puntos
+% - A*
+% - dijstra
+% - GUI (patida, llegada, algoritmo)
+
+% evaluacion:
+% - examen 4
+% - proyecto 4
+% - practica arbol B: 2
+
+% entregable reporte y codigo
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% indice
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Introducción}
+
+\section{¿Qué es un Grafo?}
+
+Un grafo $G$ se define como un par $G = (V, E)$ donde $V$ es un conjunto finito de vértices (nodos)
+y $E$ es un conjunto de aristas (o arcos) que conectan pares de vértices. Los grafos pueden ser
+\emph{dirigidos} o \emph{no dirigidos}, y pueden tener \emph{pesos} en las aristas (grafos ponderados).
+Los grafos son modelos fundamentales para representar relaciones y conexiones en sistemas reales
+\cite{cormen2009,sedgewick2011}.
+
+\section{Propiedades Clave}
+
+- \textbf{Vértices y aristas:} tamaño $|V|$ y $|E|$. 
+- \textbf{Grado:} número de aristas incidentes en un vértice (grado entrante/saliente en dirigidos).
+- \textbf{Dirigido / No dirigido:} sentido en las conexiones.
+- \textbf{Ponderado / No ponderado:} aristas con costos/distancias.
+- \textbf{Conexidad:} componente conexa, grafo conexo.
+- \textbf{Ciclos y aciclicidad:} presencia de ciclos; grafos acíclicos dirigidos (DAG).
+- \textbf{Árboles y subgrafos:} árboles, caminos simples y subgrafos inducidos.
+
+\section{Operaciones Principales}
+
+\subsection{Búsqueda y recorrido (\textit{Search})}
+BFS (Breadth-First Search) y DFS (Depth-First Search) son recorridos fundamentales. Se usan
+para explorar componentes, detectar ciclos y generar ordenamientos topológicos (en DAGs).
+Complejidad temporal: $\mathcal{O}(|V| + |E|)$ usando listas de adyacencia.
+
+\subsection{Caminos mínimos}
+- \textbf{Dijkstra:} encuentra caminos mínimos con aristas no negativas. Complejidad típica
+  con montículo binario: $\mathcal{O}(|E| + |V|\log|V|)$.
+- \textbf{Bellman--Ford:} soporta pesos negativos, complejidad $\mathcal{O}(|V||E|)$.
+- \textbf{A*:} búsqueda informada que usa heurística admisible; rendimiento depende de la heurística,
+  con límites similares a Dijkstra en el peor caso.
+
+\subsection{Inserción / Eliminación / Actualización}
+- \textbf{Insertar vértice:} $\mathcal{O}(1)$ (amortizado) para listas de adyacencia.
+- \textbf{Insertar arista:} $\mathcal{O}(1)$ para listas de adyacencia (añadir referencia).
+- \textbf{Eliminar arista / vértice:} depende de la representación; para listas de adyacencia
+  la eliminación puede costar $\mathcal{O}(\deg(v))$ para localizar la entrada.
+- \textbf{Actualizar peso:} $\mathcal{O}(1)$ para cambiar el valor; si se requiere recomputar
+  rutas, entonces se reejecuta el algoritmo de caminos mínimos correspondiente.
+
+\subsection{Otras operaciones}
+- \textbf{Conectividad:} determinar componentes conexas ($\mathcal{O}(|V|+|E|)$).
+- \textbf{Detección de ciclos:} mediante DFS ($\mathcal{O}(|V|+|E|)$).
+- \textbf{Orden topológico:} para DAGs, $\mathcal{O}(|V|+|E|)$).
+
+\section{Complejidades Temporales y Espaciales}
+
+Las tablas~\ref{tab:graph_complexity} y~\ref{tab:graph_space} resumen las complejidades de
+algoritmos y representaciones comunes.
+
+\begin{table}[H]
+    \centering
+    \caption{Complejidad temporal de algoritmos sobre grafos}
+    \label{tab:graph_complexity}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Algoritmo} & \textbf{Caso típico} & \textbf{Peor caso} \\
+        \midrule
+        BFS / DFS & $\mathcal{O}(|V|+|E|)$ & $\mathcal{O}(|V|+|E|)$ \\
+        Dijkstra (montículo) & $\mathcal{O}(|E| + |V|\log|V|)$ & igual \\
+        Bellman--Ford & $\mathcal{O}(|V||E|)$ & $\mathcal{O}(|V||E|)$ \\
+        A* & Depende de la heurística; \textit{mejor caso} mucho menor & Peor caso similar a Dijkstra \\
+        Orden topológico & $\mathcal{O}(|V|+|E|)$ & $\mathcal{O}(|V|+|E|)$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Complejidad espacial según representación}
+    \label{tab:graph_space}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Representación} & \textbf{Espacio} \\
+        \midrule
+        Lista de adyacencia & $\mathcal{O}(|V| + |E|)$ \\
+        Matriz de adyacencia & $\mathcal{O}(|V|^2)$ \\
+        Estructuras auxiliares (montículo, distancias) & $\mathcal{O}(|V|)$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+\section{Algoritmos}
+
+\subsection{Dijkstra}
+\subsubsection*{Descripción}
+Dijkstra es un algoritmo para encontrar caminos mínimos desde un vértice fuente a todos
+los demás vértices en un grafo con pesos no negativos. Usa una estructura de prioridad
+para extraer el vértice con menor distancia estimada y relaja sus aristas.
+
+\subsubsection*{Ventajas y desventajas}
+- \textbf{Ventajas:} exacto para pesos no negativos, relativamente eficiente con montículos.
+- \textbf{Desventajas:} no soporta pesos negativos; rendimiento depende de la implementación
+  del montículo/cola de prioridad.
+
+\subsubsection*{Pseudocódigo}
+\begin{verbatim}
+function DIJKSTRA(G, source):
+    for each vertex v in G:
+        dist[v] := +inf
+        prev[v] := null
+    dist[source] := 0
+    Q := priority queue with (source, 0)
+    while Q not empty:
+        u := Q.pop_min()
+        for each neighbor v of u with weight w:
+            alt := dist[u] + w
+            if alt < dist[v]:
+                dist[v] := alt
+                prev[v] := u
+                Q.decrease_key(v, alt) or Q.push(v, alt)
+    return dist, prev
+\end{verbatim}
+
+\subsubsection*{Implementación en Python (clases propias)}
+\begin{lstlisting}[language=Python,caption={Implementación de Dijkstra sin usar imports}]
+class MinHeap:
+    def __init__(self):
+        self.heap = []         # list of (key, priority)
+        self.pos = {}          # key -> index in heap
+
+    def _swap(self, i, j):
+        self.heap[i], self.heap[j] = self.heap[j], self.heap[i]
+        self.pos[self.heap[i][0]] = i
+        self.pos[self.heap[j][0]] = j
+
+    def _sift_up(self, idx):
+        while idx > 0:
+            parent = (idx - 1) // 2
+            if self.heap[parent][1] <= self.heap[idx][1]:
+                break
+            self._swap(parent, idx)
+            idx = parent
+
+    def _sift_down(self, idx):
+        n = len(self.heap)
+        while True:
+            left = 2*idx + 1
+            right = left + 1
+            smallest = idx
+            if left < n and self.heap[left][1] < self.heap[smallest][1]:
+                smallest = left
+            if right < n and self.heap[right][1] < self.heap[smallest][1]:
+                smallest = right
+            if smallest == idx:
+                break
+            self._swap(idx, smallest)
+            idx = smallest
+
+    def push(self, key, priority):
+        if key in self.pos:
+            self.decrease_key(key, priority)
+            return
+        idx = len(self.heap)
+        self.heap.append((key, priority))
+        self.pos[key] = idx
+        self._sift_up(idx)
+
+    def decrease_key(self, key, priority):
+        idx = self.pos.get(key)
+        if idx is None:
+            self.push(key, priority)
+            return
+        if priority >= self.heap[idx][1]:
+            return
+        self.heap[idx] = (key, priority)
+        self._sift_up(idx)
+
+    def pop(self):
+        if not self.heap:
+            return None
+        root = self.heap[0]
+        last = self.heap.pop()
+        del self.pos[root[0]]
+        if self.heap:
+            self.heap[0] = last
+            self.pos[last[0]] = 0
+            self._sift_down(0)
+        return root[0], root[1]
+
+    def empty(self):
+        return len(self.heap) == 0
+
+
+class Graph:
+    def __init__(self):
+        self.adj = {}  # node -> list of (neighbor, weight)
+
+    def add_vertex(self, v):
+        if v not in self.adj:
+            self.adj[v] = []
+
+    def add_edge(self, u, v, w=1, directed=False):
+        self.add_vertex(u); self.add_vertex(v)
+        self.adj[u].append((v, w))
+        if not directed:
+            self.adj[v].append((u, w))
+
+    def dijkstra(self, source):
+        dist = {v: float('inf') for v in self.adj}
+        prev = {v: None for v in self.adj}
+        dist[source] = 0
+        pq = MinHeap()
+        pq.push(source, 0)
+        while not pq.empty():
+            u, du = pq.pop()
+            if du > dist[u]:
+                continue
+            for v, w in self.adj[u]:
+                alt = dist[u] + w
+                if alt < dist[v]:
+                    dist[v] = alt
+                    prev[v] = u
+                    pq.push(v, alt)
+        return dist, prev
+
+    def reconstruct_path(self, prev, target):
+        path = []
+        u = target
+        while u is not None:
+            path.append(u)
+            u = prev[u]
+        path.reverse()
+        return path
+
+# Ejemplo de uso:
+# g = Graph()
+# g.add_edge('A','B',2)
+# g.add_edge('A','C',5)
+# dist, prev = g.dijkstra('A')
+# print(dist, g.reconstruct_path(prev, 'B'))
+\end{lstlisting}
+
+\subsubsection*{Complejidad}
+Dijkstra con un montículo binario implementado como arriba tiene complejidad
+\(\mathcal{O}(|E| + |V|\log|V|)\).
+
+\subsection{A*}
+\subsubsection*{Descripción}
+A* es una variante de búsqueda de caminos mínimos que incorpora una heurística
+admisible $h(n)$ (no sobreestima el costo restante) para priorizar la expansión de
+nodos que parecen más prometedores hacia el objetivo. Es especialmente útil en espacios
+euclidianos (mapas) donde se puede usar la distancia euclidiana como heurística.
+
+\subsubsection*{Ventajas y desventajas}
+- \textbf{Ventajas:} más eficiente que Dijkstra cuando la heurística es informativa,
+  puede encontrar el camino óptimo si la heurística es admisible.
+- \textbf{Desventajas:} si la heurística es débil o no admisible, puede comportarse igual
+  o peor que Dijkstra; requiere diseñar/definir una heurística adecuada.
+
+\subsubsection*{Pseudocódigo}
+\begin{verbatim}
+function A_STAR(G, start, goal, h):
+    for each vertex v in G:
+        g[v] := +inf
+        f[v] := +inf
+        cameFrom[v] := null
+    g[start] := 0
+    f[start] := h(start)
+    openSet := priority queue with (start, f[start])
+    while openSet not empty:
+        current := openSet.pop_min()
+        if current == goal: return reconstruct_path(cameFrom, current)
+        for each neighbor in neighbors(current):
+            tentative_g := g[current] + weight(current, neighbor)
+            if tentative_g < g[neighbor]:
+                cameFrom[neighbor] := current
+                g[neighbor] := tentative_g
+                f[neighbor] := g[neighbor] + h(neighbor)
+                openSet.push(neighbor, f[neighbor])
+    return failure
+\end{verbatim}
+
+\subsubsection*{Implementación en Python (clases propias)}
+\begin{lstlisting}[language=Python,caption={Implementación de A* sin usar imports}]
+# Reutilizamos MinHeap y Graph definidas arriba, añadiendo A* como método.
+class GraphAStar(Graph):
+    def a_star(self, start, goal, h):
+        g = {v: float('inf') for v in self.adj}
+        f = {v: float('inf') for v in self.adj}
+        cameFrom = {v: None for v in self.adj}
+        g[start] = 0
+        f[start] = h(start)
+        openSet = MinHeap()
+        openSet.push(start, f[start])
+        closed = set()
+        while not openSet.empty():
+            current, _ = openSet.pop()
+            if current == goal:
+                return self.reconstruct_path(cameFrom, goal), g[goal]
+            if current in closed:
+                continue
+            closed.add(current)
+            for neighbor, w in self.adj[current]:
+                tentative_g = g[current] + w
+                if tentative_g < g[neighbor]:
+                    cameFrom[neighbor] = current
+                    g[neighbor] = tentative_g
+                    f_val = tentative_g + h(neighbor)
+                    f[neighbor] = f_val
+                    openSet.push(neighbor, f_val)
+        return None, float('inf')
+
+# Ejemplo de heurística y uso:
+# def heuristic(u):
+#     return 0  # trivial -> A* se comporta como Dijkstra
+# g = GraphAStar()
+# ... construir grafo con coordenadas para usar heurística euclidiana ...
+# path, cost = g.a_star('A','B', heuristic)
+\end{lstlisting}
+
+\subsubsection*{Complejidad}
+En el peor caso A* tiene complejidad similar a Dijkstra, aproximadamente
+\(\mathcal{O}(|E| + |V|\log|V|)\), pero en la práctica puede expandir muchos menos
+nodos si la heurística es buena.
+
+\subsubsection*{Aplicaciones}
+- Navegación y planificación de rutas (juegos, robótica, GPS).
+- Búsqueda en espacios de estados con heurísticas admisibles (p. ej. puzzles).
+
+
+
+\section{Aplicaciones en el Mundo Real}
+\begin{itemize}
+    \item Planificación de rutas y navegación (mapas y GPS): Dijkstra, A*.
+    \item Redes de comunicación y enrutamiento (Internet, redes celulares).
+    \item Análisis de redes sociales: difusión, centralidad y comunidades.
+    \item Logística y optimización de rutas para transporte y reparto.
+    \item Recomendadores y motores de búsqueda (grafos de relaciones).
+    \item Bioinformática: redes de interacción proteína-proteína, ensamblaje de genomas.
+    \item Juegos y simulaciones: IA para movimiento y toma de decisiones.
+\end{itemize}
+
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Explicación del proyecto}
+
+
+% \section{Código}
+
+% La implementación se divide en dos archivos Python ubicados en la carpeta \texttt{code/}:
+
+% \begin{itemize}
+%     \item \textbf{\texttt{BTree.py}}: Define las clases \texttt{BTreeNode} y \texttt{BTree} con
+%           todos los métodos de búsqueda, inserción, actualización y eliminación.
+%     \item \textbf{\texttt{main.py}}: Programa principal que importa \texttt{BTree} y demuestra
+%           el uso de cada operación con salida en consola.
+% \end{itemize}
+
+% \section{BTree.py}
+
+% \lstinputlisting[
+%     caption={Implementación del B-Tree (BTree.py)},
+%     label={lst:btree}
+% ]{../code/BTree.py}
+
+% \newpage
+% \section{main.py}
+
+% \lstinputlisting[
+%     caption={Programa principal de demostración (main.py)},
+%     label={lst:main}
+% ]{../code/main.py}
+
+\newpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Bibliografía
+\newpage
+\printbibliography[title={Referencias}]
+
+\end{document}
