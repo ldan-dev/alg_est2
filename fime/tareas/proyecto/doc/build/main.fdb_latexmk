@@ -1,15 +1,15 @@
 # Fdb version 4
-["biber build/main"] 1776791192.48433 "build/main.bcf" "build/main.bbl" "build/main" 1776792637.47424 0
-  "build/main.bcf" 1776792637.40848 108623 b6887938d1f6bbc177841082de182a93 "pdflatex"
+["biber build/main"] 1776791192.48433 "build/main.bcf" "build/main.bbl" "build/main" 1776792702.33622 0
+  "build/main.bcf" 1776792702.2721 108623 b6887938d1f6bbc177841082de182a93 "pdflatex"
   "references.bib" 1776790218.21206 1344 e5b7aa9541a5bcd9e4c1d1c4139d2925 ""
   (generated)
   "build/main.bbl"
   "build/main.blg"
   (rewritten before read)
-["pdflatex"] 1776792636.81751 "/home/ldan/Documents/0_uni/4to_sem/alg_est2/fime/tareas/proyecto/doc/main.tex" "build/main.pdf" "main" 1776792637.47442 0
+["pdflatex"] 1776792701.64995 "/home/ldan/Documents/0_uni/4to_sem/alg_est2/fime/tareas/proyecto/doc/main.tex" "build/main.pdf" "main" 1776792702.33639 0
   "../../img/logo_grande.jpg" 1774371079.40193 184662 ec122a277707b078c186a230c0c3d4a5 ""
   "../../img/logo_ug.png" 1774371016.96275 76328 7ce4196abc36517d0ce81faa84787e0f ""
-  "/home/ldan/Documents/0_uni/4to_sem/alg_est2/fime/tareas/proyecto/doc/main.tex" 1776792636.02566 18471 098e25bc9edd1f61e8954418121e6fbd ""
+  "/home/ldan/Documents/0_uni/4to_sem/alg_est2/fime/tareas/proyecto/doc/main.tex" 1776792700.76009 18485 7545560f2e5541db128428facb4b77b7 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmbx10.tfm" 1136768653 1328 c834bbb027764024c09d3d2bf908b5f0 ""
@@ -193,12 +193,12 @@
   "/usr/share/texlive/texmf-dist/web2c/texmf.cnf" 1775001600 40900 887e0dc8cac988a9e9c574af364cf837 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1775944200.34229 4547210 0b4d8bce3d83ee4f50b88a57a6a0d7ef ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1775944034 7759952 31c9a3204e792f19777d806788ea35d9 ""
-  "build/main.aux" 1776792637.40648 3992 97d540e1b977b2ff4028362d919537c5 "pdflatex"
+  "build/main.aux" 1776792702.2711 4006 64f3629f083914f03a889b37a0d70d62 "pdflatex"
   "build/main.bbl" 1776791193.05498 3596 a81185ec2c83f795e8712559159080da "biber build/main"
-  "build/main.out" 1776792637.40748 2278 8a6eb89fc126af3da4558b55e6495207 "pdflatex"
-  "build/main.run.xml" 1776792637.41043 2305 76c44fea4789d1f6305c2f013e1aba2a "pdflatex"
-  "build/main.toc" 1776792637.41043 1220 7f022805c96866c25bc40838b98cdeaa "pdflatex"
-  "main.tex" 1776792636.02566 18471 098e25bc9edd1f61e8954418121e6fbd ""
+  "build/main.out" 1776792702.2721 2357 3d9955230767b6bf031cfcda03c9be38 "pdflatex"
+  "build/main.run.xml" 1776792702.27378 2305 76c44fea4789d1f6305c2f013e1aba2a "pdflatex"
+  "build/main.toc" 1776792702.27378 1234 84da93e1622714f5d23a050f97cc4ff7 "pdflatex"
+  "main.tex" 1776792700.76009 18485 7545560f2e5541db128428facb4b77b7 ""
   (generated)
   "build/main.aux"
   "build/main.bcf"
