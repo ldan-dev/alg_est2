@@ -99,26 +99,72 @@ def breath_first_traversal(graph, node):
             queue.append(neighbor) # add to the back
     return visited
 
+
+def hasPath(graph, src, dst):
+    """
+    (used with acycling graphs, find if there's a path between src and dst)
+    src: start node (from), dst: destination (to)  
+    """
+    
+    if(src == dst): return True
+
+    for neighbor in graph[src]: 
+        if hasPath(graph, neighbor, dst) is True:
+            return True
+    return False
+
+
 def main():
+
+    """
+    n = # nodes
+    e = # edges (arrows)
+    
+    Searching (haspath):
+        time: O(e)
+        space: O(n)
+
+        Worst-case (cycle graph)
+        n = # nodes
+        e = # edges
+
+        time: O(n^2)
+        space: O(n)
+
+
+    """
+
+    # graph = { 
+    #     'a': ['c','b'],
+    #     # 'a': ['b','c'],
+    #     'b': ['d'],
+    #     'c': ['e'],
+    #     'd': ['f'],
+    #     'e': [],
+    #     'f': []
+    # }
+
     graph = { 
-        'a': ['c','b'],
-        # 'a': ['b','c'],
-        'b': ['d'],
-        'c': ['e'],
-        'd': ['f'],
-        'e': [],
-        'f': []
+        'f': ['g','i'],
+        'g': ['h'],
+        'h': [],
+        'i': ['g','k'],
+        'j': ['i'],
+        'k': []
     }
-    dfs = depth_first_traversal(graph, 'a') # abdce OR acebdf
-    print(dfs)
 
-    dfs_r = depth_first_traversal_recursive(graph, 'a')
-    print(dfs_r)
+    # dfs = depth_first_traversal(graph, 'a') # abdce OR acebdf
+    # print(dfs)
 
-    # breath_first_print(graph, 'a')
+    # dfs_r = depth_first_traversal_recursive(graph, 'a')
+    # print(dfs_r)
 
-    bfs = breath_first_traversal(graph, 'a') # acbedf
-    print(bfs)
+    # # breath_first_print(graph, 'a')
+
+    # bfs = breath_first_traversal(graph, 'a') # acbedf
+    # print(bfs)
+
+    print(hasPath(graph, 'f', 'k'))
 
 if __name__ == "__main__":
     main()
