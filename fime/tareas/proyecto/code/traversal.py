@@ -7,6 +7,7 @@ Email: ld.avinaneri@ugto.mx
 UDA: 
 DESCRIPTION: 
 """
+from collections import deque
 
 def depth_first_traversal(graph:dict, node): # node: start node
     """
@@ -30,7 +31,7 @@ def depth_first_traversal(graph:dict, node): # node: start node
 # recursively
 def depth_first_traversal_recursive(graph: dict, current, visited=None):
     """
-    dfs recursive
+    dfs recursive (using call stack)
     """
     if visited is None: # initialize visited in first call
         visited = []
@@ -73,11 +74,14 @@ def breath_first_print(graph, node):
     Explore all directions evenly, first all of the inmediant neighbors of the start node
     Use a queue (FiFo First-In, First-out)
     """
-    queue = [node]
+    queue = deque([node])
+    # queue = [node]
 
     while len(queue) > 0:
-        current = queue.pop(0) # remove first element
+        # current = queue.pop(0) # remove first element O(n)
+        current = queue.popleft() # remove first element  O(1)
         print(current)
+        
         for neighbor in graph[current]:
             queue.append(neighbor) # add to the back
 
@@ -86,11 +90,13 @@ def breath_first_traversal(graph, node):
     Explore all directions evenly, first all of the inmediant neighbors of the start node
     Use a queue (FiFo First-In, First-out)
     """
-    queue = [node]
+    # queue = [node]
+    queue = deque([node])
     visited = []
 
     while len(queue) > 0:
-        current = queue.pop(0) # remove first element
+        # current = queue.pop(0) # remove first element O(n)
+        current = queue.popleft() # remove first element O(1)
 
         if current is not None and current not in visited:
             visited.append(current)
@@ -100,8 +106,9 @@ def breath_first_traversal(graph, node):
     return visited
 
 
-def hasPath(graph, src, dst):
+def hasPath_dfs(graph, src, dst):
     """
+    depth first search
     (used with acycling graphs, find if there's a path between src and dst)
     src: start node (from), dst: destination (to)  
     """
@@ -109,9 +116,30 @@ def hasPath(graph, src, dst):
     if(src == dst): return True
 
     for neighbor in graph[src]: 
-        if hasPath(graph, neighbor, dst) is True:
+        if hasPath_dfs(graph, neighbor, dst) is True:
             return True
     return False
+
+def hasPath_bfs(graph, src, dst):
+    """
+    breadth first search
+    (used with acycling graphs, find if there's a path between src and dst)
+    src: start node (from), dst: destination (to)  
+    """
+    queue = deque([src])
+    # queue = [src]
+    
+    while len(queue) > 0:
+        # current = queue.pop(0)
+        current = queue.popleft() # remove 1st element
+
+        if current == dst: return True
+
+        for neighbor in graph[current]:
+            queue.append(neighbor)
+
+    return False
+
 
 
 def main():
@@ -164,7 +192,8 @@ def main():
     # bfs = breath_first_traversal(graph, 'a') # acbedf
     # print(bfs)
 
-    print(hasPath(graph, 'f', 'k'))
+    print(hasPath_dfs(graph, 'f', 'k'))
+    print(hasPath_bfs(graph, 'f', 'k'))
 
 if __name__ == "__main__":
     main()
