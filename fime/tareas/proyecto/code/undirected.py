@@ -1,0 +1,113 @@
+"""
+LEONARDO DANIEL AVIÑA NERI
+Fecha: 30/04/2026  (dd/mm/aaaa)
+MAJOR: LIDIA
+Universidad de Guanajuato - Campus Irapuato-Salamanca
+Email: ld.avinaneri@ugto.mx
+UDA: 
+DESCRIPTION: 
+
+every pair in these edges represents a connection between 2 nodes
+
+edges = [ 
+    [i, j], # we can go from 'i' to 'j' and vice-versa
+    [k, i],
+    [k, j],
+    [m, k],
+    [k, l],
+    [o, n],
+]
+
+adjacency list:
+graph = {
+    i: [j, k],
+    j: [i, k],
+    k: [i, j, m, l],
+    m: [k],
+    l: [k],
+    o: [n],
+    n: [o],
+}
+
+min. 50
+
+n = # nodes
+e = # edges (arrows)
+    
+    time: O(e)
+    space: O(n)
+"""
+# from typing import Optional
+
+def build_graph(edges):
+    """  build an undirected graph  """
+    graph = dict()
+
+    for edge in edges:
+        a , b = edge
+
+        if a not in graph: graph[a] = []
+        if b not in graph: graph[b] = []
+    
+        graph[a].append(b)
+        graph[b].append(a)
+    return graph
+
+def unidrectedPath(edges, nodeA, nodeB):
+    """  Docstring for unidrectedPath  """
+    graph = build_graph(edges)
+    return hasPath_dfs(graph, nodeA, nodeB)
+
+
+# for acycle graphs
+def hasPath_dfs(graph, src, dst):
+    if src == dst: return True # base case
+
+    for neighbor in graph[src]:
+        if hasPath_dfs(graph, neighbor, dst):
+            return True
+    
+    return False
+
+
+def hasPath_dfs(graph, src, dst, visited:set = None ):
+    """
+    depth first search
+    (it can be used with cycling graphs, it finds if there's a path between src and dst)
+    src: start node (from), dst: destination (to)  
+    """
+
+    if visited is None:
+        visited = set()
+
+    if src in visited: return False # there's no raison to travel throw this node anymore (avoid infinite recursion)
+    if src == dst: return True # base case
+
+    visited.add(src) 
+
+    for neighbor in graph[src]:
+        if hasPath_dfs(graph, neighbor, dst, visited):
+            return True
+    
+    return False
+
+# TODO: hastPath dfs with cycles, hasPath with bfs (queue)
+
+
+def main():
+    """  Docstring for main  """
+    edges = [
+        ['i', 'j'],
+        ['k', 'i'],
+        ['m', 'k'],
+        ['k', 'l'],
+        ['o', 'n'],
+    ]
+
+    graph = build_graph(edges)
+    print(graph)
+
+    print(hasPath_dfs(graph, 'j', 'm'))
+
+if __name__ == "__main__":
+    main()
