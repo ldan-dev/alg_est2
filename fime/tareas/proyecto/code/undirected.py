@@ -94,6 +94,32 @@ def hasPath_dfs(graph, src, dst, visited:set = None ):
 # TODO: hastPath dfs with cycles, hasPath with bfs (queue)
 
 
+def connectedComponentsCount(graph:dict):
+    """  Docstring for connectedComponentsCount  """
+    visited = set()
+    count = 0
+
+    for node in graph:
+        if(explore(graph, node, visited)):
+            count +=1
+
+    return count
+
+def explore(graph:dict, current, visited=None):
+    """  dfs  """
+    if visited is None:
+        visited = set()
+
+    if str(current) in visited: return False # the node is visited
+
+    visited.add(str(current))
+
+    for neighboor in graph[current]:
+        explore(graph, neighboor, visited)
+
+    return True # already explored all nodes
+
+
 def main():
     """  Docstring for main  """
     edges = [
@@ -108,6 +134,19 @@ def main():
     print(graph)
 
     print(hasPath_dfs(graph, 'j', 'm'))
+
+
+    g2 = {
+        0: [8, 1, 5],
+        1: [0],
+        5: [0, 8],
+        8: [0, 5],
+        2: [3, 4],
+        3: [2, 4],
+        4: [3, 2],
+    }
+
+    print(connectedComponentsCount(g2))
 
 if __name__ == "__main__":
     main()
