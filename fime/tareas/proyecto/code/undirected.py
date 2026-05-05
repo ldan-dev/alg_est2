@@ -95,7 +95,7 @@ def hasPath_dfs(graph, src, dst, visited:set = None ):
 
 
 def connectedComponentsCount(graph:dict):
-    """  Docstring for connectedComponentsCount  """
+    """  it returns how many components are connected (how many 'islands' are connected, (an island it's minimum 2 nodes connected) ) """
     visited = set()
     count = 0
 
@@ -119,6 +119,34 @@ def explore(graph:dict, current, visited=None):
 
     return True # already explored all nodes
 
+
+def largest_component(graph:dict) -> int:
+    """  get the largest component ('iland') (the # of max. nodes connected on an 'island')  """
+    
+    visited = set()
+    largest = 0
+
+    for node in graph:
+        size = exploreSize(graph, node, visited)
+        # largest = size if size > largest else largest
+        largest = max(size, largest)
+
+    return largest
+
+def exploreSize(graph:dict, node, visited=None):
+    """  return the size of entire nodes in that island/component (dfs) """
+    if visited is None:
+        visited = set()
+
+    if node in visited: return 0 # avoid to double count a node
+    
+    visited.add(node)
+    size = 1 # current node I'm
+
+    for neighboor in graph[node]:
+        size += exploreSize(graph, neighboor, visited)
+
+    return size
 
 def main():
     """  Docstring for main  """
@@ -146,7 +174,8 @@ def main():
         4: [3, 2],
     }
 
-    print(connectedComponentsCount(g2))
+    print(connectedComponentsCount(g2)) # 2
+    print(largest_component(g2)) # 4
 
 if __name__ == "__main__":
     main()
