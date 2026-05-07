@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTA V — Los Santos Pathfinder</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+:root {
+  --ng: #00ff87; --ny: #f5c518; --nr: #ff3c3c; --nb: #00c8ff;
+  --bg: #080c0a; --panel: rgba(8,14,10,0.94); --border: rgba(0,255,135,0.22);
+  --txt: #c0f0d0; --dim: #4a7a5a;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--txt); font-family:'Share Tech Mono',monospace; height:100vh; overflow:hidden; display:flex; flex-direction:column; }
+
+header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:7px 18px; background:rgba(0,0,0,0.88);
+  border-bottom:1px solid var(--border); flex-shrink:0;
+}
+header h1 { font-family:'Orbitron',sans-serif; font-size:1rem; font-weight:900; letter-spacing:3px; color:var(--ng); text-shadow:0 0 14px var(--ng); }
+header .sub { font-size:0.58rem; color:var(--dim); letter-spacing:2px; margin-top:2px; }
+
+.main { display:flex; flex:1; overflow:hidden; }
+
+.panel {
+  width:248px; flex-shrink:0; background:var(--panel);
+  border-right:1px solid var(--border); overflow-y:auto; display:flex; flex-direction:column;
+}
+.panel::-webkit-scrollbar { width:3px; }
+.panel::-webkit-scrollbar-thumb { background:var(--border); }
+
+.ps { padding:12px 14px; border-bottom:1px solid rgba(0,255,135,0.08); }
+.ps label { font-size:0.55rem; letter-spacing:2px; color:var(--dim); text-transform:uppercase; display:block; margin-bottom:5px; }
+
+.ns {
+  width:100%; background:rgba(0,255,135,0.04); border:1px solid var(--border);
+  color:var(--ng); font-family:'Share Tech Mono',monospace; font-size:0.72rem;
+  padding:7px 10px; outline:none; cursor:pointer; appearance:none;
+}
+.ns:focus { border-color:var(--ng); box-shadow:0 0 8px rgba(0,255,135,0.3); }
+.ns option { background:#050f08; color:var(--ng); }
+
+.abtn { display:flex; gap:5px; }
+.ab {
+  flex:1; padding:8px 4px; background:transparent; border:1px solid var(--border);
+  color:var(--dim); font-family:'Orbitron',sans-serif; font-size:0.58rem;
+  letter-spacing:1px; cursor:pointer; transition:all .2s;
+}
+.ab:hover { border-color:var(--ng); color:var(--ng); }
+.ab.active { background:rgba(0,255,135,0.1); border-color:var(--ng); color:var(--ng); box-shadow:0 0 10px rgba(0,255,135,0.2); }
+
+.rbtn {
+  width:100%; padding:11px; background:linear-gradient(135deg,rgba(0,255,135,0.14),rgba(0,255,135,0.04));
+  border:1px solid var(--ng); color:var(--ng); font-family:'Orbitron',sans-serif;
+  font-size:0.75rem; font-weight:700; letter-spacing:3px; cursor:pointer; transition:all .2s;
+}
+.rbtn:hover { background:rgba(0,255,135,0.22); box-shadow:0 0 20px rgba(0,255,135,0.35); }
+.cbtn {
+  width:100%; padding:7px; background:transparent; border:1px solid rgba(255,60,60,0.28);
+  color:rgba(255,60,60,0.55); font-family:'Share Tech Mono',monospace; font-size:0.68rem;
+  letter-spacing:2px; cursor:pointer; transition:all .2s; margin-top:5px;
+}
+.cbtn:hover { border-color:var(--nr); color:var(--nr); }
+
+.mode-ind { font-size:0.57rem; color:var(--dim); margin-top:4px; }
+.mode-ind span { color:var(--ng); font-family:'Orbitron',sans-serif; font-size:0.58rem; }
+
+.rv { font-size:0.68rem; line-height:1.7; }
+.rl { font-size:0.56rem; color:var(--dim); letter-spacing:1px; }
+.rval { color:var(--ny); font-family:'Orbitron',sans-serif; font-size:1rem; text-shadow:0 0 8px rgba(245,197,24,0.45); }
+.sg { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:8px; }
+.si { background:rgba(0,255,135,0.03); border:1px solid rgba(0,255,135,0.1); padding:7px; text-align:center; }
+.sn { font-family:'Orbitron',sans-serif; font-size:1rem; color:var(--nb); text-shadow:0 0 8px rgba(0,200,255,0.35); }
+.sl { font-size:0.48rem; color:var(--dim); letter-spacing:1px; text-transform:uppercase; margin-top:2px; }
+.rp { font-size:0.6rem; color:var(--txt); line-height:1.65; margin-top:7px; max-height:160px; overflow-y:auto; padding-right:4px; }
+.rp::-webkit-scrollbar { width:3px; }
+.rp::-webkit-scrollbar-thumb { background:var(--border); }
+.pn { color:var(--ng); }
+.pa { color:var(--dim); margin:0 2px; }
+
+.sdot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--ng); box-shadow:0 0 5px var(--ng); margin-right:5px; animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.info { font-size:0.62rem; color:var(--dim); line-height:1.55; }
+
+.map-area { flex:1; position:relative; overflow:hidden; background:#000; }
+#mc { position:absolute; top:0; left:0; cursor:crosshair; }
+.scanlines { position:absolute; top:0;left:0;right:0;bottom:0; pointer-events:none; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.04) 2px,rgba(0,0,0,0.04) 4px); z-index:4; }
+#tip { position:absolute; background:rgba(0,0,0,0.92); border:1px solid var(--ng); color:var(--ng); font-size:0.63rem; padding:4px 10px; pointer-events:none; z-index:20; display:none; white-space:nowrap; box-shadow:0 0 10px rgba(0,255,135,0.25); letter-spacing:1px; }
+.legend { position:absolute; bottom:10px; right:10px; background:var(--panel); border:1px solid var(--border); padding:9px 13px; font-size:0.58rem; z-index:5; pointer-events:none; }
+.lt { font-family:'Orbitron',sans-serif; font-size:0.52rem; color:var(--dim); letter-spacing:2px; margin-bottom:7px; }
+.li { display:flex; align-items:center; gap:7px; margin-bottom:4px; }
+.ld { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+
+.click-hint { position:absolute; top:10px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.85); border:1px solid var(--border); color:var(--ng); font-size:0.62rem; padding:5px 14px; z-index:10; pointer-events:none; letter-spacing:1px; opacity:1; transition:opacity .4s; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>⬡ LOS SANTOS PATHFINDER</h1>
+    <div class="sub">DIJKSTRA · A* · PRIORITY QUEUE — ALGORITMOS DE GRAFOS</div>
+  </div>
+  <div style="text-align:right;font-size:0.58rem;color:var(--dim)">
+    <div>LOS SANTOS · GTA V</div>
+    <div style="color:var(--ng);margin-top:2px">ENTREGA 28-05-2026</div>
+  </div>
+</header>
+
+<div class="main">
+<div class="panel">
+  <div class="ps">
+    <label>📍 Partida (A)</label>
+    <select id="ss" class="ns"><option value="">— Clic en mapa o elegir —</option></select>
+  </div>
+  <div class="ps">
+    <label>🏁 Destino (B)</label>
+    <select id="se" class="ns"><option value="">— Clic en mapa o elegir —</option></select>
+  </div>
+  <div class="ps">
+    <label>⚙ Algoritmo</label>
+    <div class="abtn">
+      <button class="ab active" id="bd" onclick="setAlgo('d')">DIJKSTRA</button>
+      <button class="ab" id="ba" onclick="setAlgo('a')">A*</button>
+    </div>
+    <div class="mode-ind">Activo: <span id="al">DIJKSTRA</span></div>
+  </div>
+  <div class="ps">
+    <button class="rbtn" onclick="run()">▶ CALCULAR RUTA</button>
+    <button class="cbtn" onclick="clearAll()">✕ LIMPIAR</button>
+  </div>
+  <div class="ps" id="rs" style="display:none">
+    <div class="rv">
+      <div class="rl"><span class="sdot"></span>RESULTADO</div>
+      <div class="rval" id="rd">—</div>
+      <div style="font-size:0.52rem;color:var(--dim);margin-top:2px">DISTANCIA TOTAL (u)</div>
+      <div class="sg">
+        <div class="si"><div class="sn" id="sv">—</div><div class="sl">Nodos<br>visitados</div></div>
+        <div class="si"><div class="sn" id="sp">—</div><div class="sl">Pasos<br>en ruta</div></div>
+      </div>
+      <div style="margin-top:9px"><div class="rl">RUTA</div><div class="rp" id="rp"></div></div>
+    </div>
+  </div>
+  <div class="ps">
+    <div class="info">
+      <strong style="color:var(--ng)">Cómo usar:</strong><br>
+      • Clic en mapa:<br>
+      &nbsp;&nbsp;1er → Partida <span style="color:var(--nb)">[A]</span><br>
+      &nbsp;&nbsp;2do → Destino <span style="color:var(--nr)">[B]</span><br>
+      • O usa los menús.<br>
+      • Elige Dijkstra / A*.<br>
+      • Presiona CALCULAR.
+    </div>
+  </div>
+  <div class="ps">
+    <label>Leyenda</label>
+    <div style="font-size:0.6rem;line-height:1.9;color:var(--dim)">
+      <span style="color:#00ff87">⬟</span> Intersección&nbsp;
+      <span style="color:#ff6b35">⬟</span> Ammu-Nation<br>
+      <span style="color:#ff80ab">⬟</span> Club/Vanilla Unicorn<br>
+      <span style="color:#a8ff78">⬟</span> Safehouse&nbsp;
+      <span style="color:#00c8ff">⬟</span> LS Customs<br>
+      <span style="color:#ff8a65">⬟</span> Kino&nbsp;
+      <span style="color:#e040fb">⬟</span> Peluquería
+    </div>
+  </div>
+</div>
+
+<div class="map-area" id="ma">
+  <canvas id="mc"></canvas>
+  <div class="scanlines"></div>
+  <div id="tip"></div>
+  <div class="click-hint" id="ch">1er clic → PARTIDA · 2do clic → DESTINO</div>
+  <div class="legend">
+    <div class="lt">REFERENCIAS</div>
+    <div class="li"><div class="ld" style="background:#00ff87;box-shadow:0 0 5px #00ff87"></div>Nodo normal</div>
+    <div class="li"><div class="ld" style="background:#00c8ff;box-shadow:0 0 5px #00c8ff"></div>Partida (A)</div>
+    <div class="li"><div class="ld" style="background:#ff3c3c;box-shadow:0 0 5px #ff3c3c"></div>Destino (B)</div>
+    <div class="li"><div class="ld" style="background:#f5c518;box-shadow:0 0 5px #f5c518"></div>Ruta óptima</div>
+  </div>
+</div>
+</div>
+
+<script>
+// ══ NODES ══
+const N=[
+  {id:0, name:"Rockford Hills Norte",    x:0.443,y:0.185,t:"inter"},
+  {id:1, name:"Peluquería Rockford",     x:0.455,y:0.237,t:"salon"},
+  {id:2, name:"Burton / Rockford Dr",   x:0.470,y:0.258,t:"inter"},
+  {id:3, name:"Alta / Hawick",          x:0.510,y:0.273,t:"inter"},
+  {id:4, name:"Vinewood Blvd / Alta",   x:0.548,y:0.284,t:"inter"},
+  {id:5, name:"Safehouse Alta",         x:0.562,y:0.300,t:"safe"},
+  {id:6, name:"East Vinewood",          x:0.595,y:0.310,t:"inter"},
+  {id:7, name:"Seilbahn (Teleferico)",  x:0.608,y:0.268,t:"cable"},
+  {id:8, name:"Little Seoul Norte",     x:0.395,y:0.318,t:"inter"},
+  {id:9, name:"LS Customs Burton",      x:0.462,y:0.315,t:"customs"},
+  {id:10,name:"Little Seoul Centro",    x:0.387,y:0.378,t:"inter"},
+  {id:11,name:"Ammu-Nation L.Seoul",    x:0.376,y:0.413,t:"ammu"},
+  {id:12,name:"Car Wash L.Seoul",       x:0.388,y:0.440,t:"carwash"},
+  {id:13,name:"Hawick / Adam's Apple",  x:0.511,y:0.327,t:"inter"},
+  {id:14,name:"Ammu-Nation Hawick",     x:0.512,y:0.352,t:"ammu"},
+  {id:15,name:"Kino Alta",             x:0.540,y:0.322,t:"kino"},
+  {id:16,name:"Pillbox Hill",          x:0.514,y:0.388,t:"inter"},
+  {id:17,name:"Mirror Park Blvd",      x:0.572,y:0.358,t:"inter"},
+  {id:18,name:"La Mesa Norte",         x:0.630,y:0.388,t:"inter"},
+  {id:19,name:"LS Customs La Mesa",    x:0.646,y:0.450,t:"customs"},
+  {id:20,name:"Beeker's Garage",       x:0.578,y:0.432,t:"garage"},
+  {id:21,name:"Olympic / Vespucci",    x:0.265,y:0.503,t:"inter"},
+  {id:22,name:"Olympic / L.Seoul W",   x:0.323,y:0.487,t:"inter"},
+  {id:23,name:"Olympic / L.Seoul E",   x:0.378,y:0.466,t:"inter"},
+  {id:24,name:"Maze Bank Arena",       x:0.417,y:0.456,t:"inter"},
+  {id:25,name:"Olympic / Elgin",       x:0.466,y:0.450,t:"inter"},
+  {id:26,name:"Olympic / Hawick",      x:0.514,y:0.445,t:"inter"},
+  {id:27,name:"Simeon (Elgin/Olympic)",x:0.495,y:0.460,t:"simeon"},
+  {id:28,name:"Olympic / Mirror Park", x:0.563,y:0.440,t:"inter"},
+  {id:29,name:"Olympic / La Mesa",     x:0.635,y:0.452,t:"inter"},
+  {id:30,name:"Route 1 Centro",        x:0.250,y:0.410,t:"inter"},
+  {id:31,name:"Del Perro Heights",     x:0.252,y:0.452,t:"inter"},
+  {id:32,name:"Vespucci Beach",        x:0.252,y:0.500,t:"inter"},
+  {id:33,name:"Del Perro Freeway",     x:0.320,y:0.478,t:"inter"},
+  {id:34,name:"Strawberry Ave Norte",  x:0.462,y:0.508,t:"inter"},
+  {id:35,name:"Vanilla Unicorn",       x:0.474,y:0.552,t:"club"},
+  {id:36,name:"Strawberry S / Forum",  x:0.454,y:0.597,t:"inter"},
+  {id:37,name:"Chamberlain Hills",     x:0.460,y:0.636,t:"inter"},
+  {id:38,name:"Davis Ave",             x:0.465,y:0.670,t:"inter"},
+  {id:39,name:"Cypress Flats Norte",   x:0.633,y:0.510,t:"inter"},
+  {id:40,name:"Cypress Flats Sur",     x:0.628,y:0.598,t:"inter"},
+  {id:41,name:"La Mesa Sur",           x:0.632,y:0.648,t:"inter"},
+  {id:42,name:"LSIA Pistas Norte",     x:0.388,y:0.697,t:"inter"},
+  {id:43,name:"LSIA Terminal",         x:0.468,y:0.748,t:"inter"},
+  {id:44,name:"LSIA Este",             x:0.540,y:0.718,t:"inter"},
+  {id:45,name:"Terminal / Puerto",     x:0.578,y:0.793,t:"inter"},
+  {id:46,name:"Elysian Island",        x:0.660,y:0.777,t:"inter"},
+  {id:47,name:"Safehouse Strawberry",  x:0.438,y:0.537,t:"safe"},
+  {id:48,name:"Pillbox / Forum N",     x:0.505,y:0.408,t:"inter"},
+  {id:49,name:"Mulholland Dr",         x:0.375,y:0.213,t:"inter"},
+  {id:50,name:"Pacific Bluffs",        x:0.275,y:0.298,t:"inter"},
+];
+
+// ══ EDGES — weight auto-computed from coords ══
+const RE=[
+  [0,1],[1,2],
+  [0,49],[49,50],[50,30],
+  [49,8],
+  [2,3],[3,4],[4,5],[5,6],
+  [4,7],[6,7],
+  [2,9],[9,13],[13,14],[14,16],
+  [3,13],[3,9],[9,15],[13,15],[15,17],
+  [8,10],[10,11],[11,12],
+  [8,9],[10,9],
+  [12,23],[12,11],
+  [6,17],[17,20],[20,28],
+  [6,18],[17,18],[18,19],[19,29],
+  [16,48],[48,26],[16,26],[48,27],
+  [16,17],
+  [21,22],[22,33],[33,23],[23,24],[24,25],
+  [25,27],[27,26],[26,28],[28,29],[29,19],
+  [50,30],[30,31],[31,32],[32,21],
+  [31,33],[32,22],[33,22],
+  [25,34],[24,34],[26,34],
+  [34,47],[47,35],[35,36],[36,37],[37,38],
+  [29,39],[39,40],[40,41],
+  [38,42],[42,43],[43,44],[44,45],[45,46],
+  [41,44],[41,46],[40,44],
+  [12,24],[27,25],[38,43],
+];
+
+function ew(a,b){
+  const na=N[a],nb=N[b];
+  return Math.sqrt(Math.pow((na.x-nb.x)*1920,2)+Math.pow((na.y-nb.y)*1200,2))*0.45;
+}
+
+const G={};
+N.forEach(n=>G[n.id]=[]);
+RE.forEach(([a,b])=>{
+  const w=ew(a,b);
+  G[a].push({to:b,w});
+  G[b].push({to:a,w});
+});
+
+// ══ PRIORITY QUEUE (Min-Heap) ══
+class PQ{
+  constructor(){this.h=[];this.ops=0;}
+  push(item){this.h.push(item);this._up(this.h.length-1);this.ops++;}
+  pop(){
+    const top=this.h[0],last=this.h.pop();
+    if(this.h.length>0){this.h[0]=last;this._dn(0);}
+    this.ops++;return top;
+  }
+  _up(i){while(i>0){const p=(i-1)>>1;if(this.h[p].p<=this.h[i].p)break;[this.h[p],this.h[i]]=[this.h[i],this.h[p]];i=p;}}
+  _dn(i){const n=this.h.length;while(true){let m=i,l=2*i+1,r=2*i+2;if(l<n&&this.h[l].p<this.h[m].p)m=l;if(r<n&&this.h[r].p<this.h[m].p)m=r;if(m===i)break;[this.h[m],this.h[i]]=[this.h[i],this.h[m]];i=m;}}
+  get size(){return this.h.length;}
+}
+
+// ══ DIJKSTRA ══
+function dijkstra(src,dst){
+  const dist={},prev={},vis=new Set();
+  N.forEach(n=>{dist[n.id]=Infinity;prev[n.id]=null;});
+  dist[src]=0;
+  const pq=new PQ();
+  pq.push({p:0,id:src});
+  let nv=0;
+  while(pq.size>0){
+    const{id:u}=pq.pop();
+    if(vis.has(u))continue;
+    vis.add(u);nv++;
+    if(u===dst)break;
+    for(const{to:v,w}of(G[u]||[])){
+      const alt=dist[u]+w;
+      if(alt<dist[v]){dist[v]=alt;prev[v]=u;pq.push({p:alt,id:v});}
+    }
+  }
+  return{dist:dist[dst],prev,nv,ops:pq.ops};
+}
+
+// ══ A* ══
+function heur(a,b){
+  const na=N[a],nb=N[b];
+  return Math.sqrt(Math.pow((na.x-nb.x)*1920,2)+Math.pow((na.y-nb.y)*1200,2))*0.45;
+}
+function astar(src,dst){
+  const g={},f={},prev={},cl=new Set();
+  N.forEach(n=>{g[n.id]=Infinity;f[n.id]=Infinity;prev[n.id]=null;});
+  g[src]=0;f[src]=heur(src,dst);
+  const pq=new PQ();
+  pq.push({p:f[src],id:src});
+  let nv=0;
+  while(pq.size>0){
+    const{id:u}=pq.pop();
+    if(cl.has(u))continue;
+    cl.add(u);nv++;
+    if(u===dst)break;
+    for(const{to:v,w}of(G[u]||[])){
+      const tg=g[u]+w;
+      if(tg<g[v]){g[v]=tg;f[v]=tg+heur(v,dst);prev[v]=u;pq.push({p:f[v],id:v});}
+    }
+  }
+  return{dist:g[dst],prev,nv,ops:pq.ops};
+}
+
+function recPath(prev,src,dst){
+  const path=[];let c=dst;
+  while(c!==null){path.unshift(c);c=prev[c];}
+  return path[0]===src?path:[];
+}
+
+// ══ STATE ══
+let algo='d', sN=null, eN=null, pathN=[], cMode='s';
+let img=null, cW, cH;
+
+const canvas=document.getElementById('mc');
+const ctx=canvas.getContext('2d');
+const ma=document.getElementById('ma');
+const tip=document.getElementById('tip');
+
+function resize(){
+  cW=ma.clientWidth; cH=ma.clientHeight;
+  canvas.width=cW; canvas.height=cH;
+  draw();
+}
+
+function sp(node){return{x:node.x*cW, y:node.y*cH};}
+
+const TC={
+  inter:'#00ff87', ammu:'#ff6b35', customs:'#00c8ff', safe:'#a8ff78',
+  club:'#ff80ab', kino:'#ff8a65', salon:'#e040fb', garage:'#80cbc4',
+  simeon:'#69f0ae', cable:'#b0bec5', carwash:'#40c4ff'
+};
+
+function draw(){
+  ctx.clearRect(0,0,cW,cH);
+  if(img){ctx.globalAlpha=0.82;ctx.drawImage(img,0,0,cW,cH);ctx.globalAlpha=1;}
+
+  // Draw edges
+  RE.forEach(([a,b])=>{
+    const pa=sp(N[a]),pb=sp(N[b]);
+    ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);
+    ctx.strokeStyle='rgba(0,255,135,0.13)';ctx.lineWidth=1.2;ctx.stroke();
+  });
+
+  // Draw path
+  if(pathN.length>1){
+    for(let i=0;i<pathN.length-1;i++){
+      const pa=sp(N[pathN[i]]),pb=sp(N[pathN[i+1]]);
+      // glow
+      ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);
+      ctx.strokeStyle='rgba(245,197,24,0.32)';ctx.lineWidth=9;ctx.lineCap='round';ctx.stroke();
+      // core
+      ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);
+      ctx.strokeStyle='#f5c518';ctx.lineWidth=3;ctx.stroke();
+      // direction arrow at midpoint
+      const mx=(pa.x+pb.x)/2,my=(pa.y+pb.y)/2;
+      const ang=Math.atan2(pb.y-pa.y,pb.x-pa.x);
+      ctx.save();ctx.translate(mx,my);ctx.rotate(ang);
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-8,-4);ctx.lineTo(-8,4);ctx.closePath();
+      ctx.fillStyle='rgba(245,197,24,0.7)';ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Draw nodes
+  N.forEach(node=>{
+    const{x,y}=sp(node);
+    const isS=node.id===sN, isE=node.id===eN;
+    const isP=pathN.includes(node.id);
+    let col=TC[node.t]||'#00ff87', r=4.5;
+    if(isS){col='#00c8ff';r=9;}
+    if(isE){col='#ff3c3c';r=9;}
+    if(isP&&!isS&&!isE){col='#f5c518';r=5.5;}
+
+    // glow halo
+    const gr=ctx.createRadialGradient(x,y,0,x,y,r*3.5);
+    gr.addColorStop(0,col.replace('#','rgba(').replace(/([0-9a-f]{2})/gi,(m)=>parseInt(m,16)+',')+'0.35)');
+    // simpler glow
+    ctx.shadowColor=col;ctx.shadowBlur=isS||isE?14:6;
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=col;ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.strokeStyle='rgba(0,0,0,0.4)';ctx.lineWidth=1;ctx.stroke();
+
+    // Labels
+    if(isS||isE){
+      ctx.font='bold 11px "Share Tech Mono"';
+      ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=8;
+      ctx.fillText(isS?'[A]':'[B]',x+12,y+4);ctx.shadowBlur=0;
+    }
+    // Vanilla Unicorn icon
+    if(node.t==='club'&&!isS&&!isE){
+      ctx.font='11px serif';ctx.fillStyle='#ff80ab';
+      ctx.shadowColor='#ff80ab';ctx.shadowBlur=6;
+      ctx.fillText('🥿',x-6,y-10);ctx.shadowBlur=0;
+    }
+    if(node.t==='ammu'&&!isS&&!isE){
+      ctx.font='9px serif';ctx.fillText('🔫',x-5,y-9);
+    }
+    if(node.t==='customs'&&!isS&&!isE){
+      ctx.font='9px serif';ctx.fillText('🚗',x-5,y-9);
+    }
+  });
+}
+
+// ══ INTERACTION ══
+function nearest(mx,my,thr=22){
+  let best=null,bd=thr;
+  N.forEach(node=>{const{x,y}=sp(node);const d=Math.hypot(mx-x,my-y);if(d<bd){bd=d;best=node;}});
+  return best;
+}
+
+canvas.addEventListener('click',e=>{
+  const r=canvas.getBoundingClientRect();
+  const node=nearest(e.clientX-r.left,e.clientY-r.top);
+  if(!node)return;
+  if(cMode==='s'){sN=node.id;document.getElementById('ss').value=node.id;cMode='e';}
+  else{eN=node.id;document.getElementById('se').value=node.id;cMode='s';}
+  pathN=[];document.getElementById('rs').style.display='none';
+  updateHint();draw();
+});
+
+function updateHint(){
+  const ch=document.getElementById('ch');
+  if(sN===null)ch.textContent='1er clic → PARTIDA · 2do clic → DESTINO';
+  else if(eN===null)ch.textContent='Ahora clic en DESTINO';
+  else{ch.style.opacity='0';setTimeout(()=>{ch.style.display='none';},400);}
+}
+
+canvas.addEventListener('mousemove',e=>{
+  const r=canvas.getBoundingClientRect();
+  const node=nearest(e.clientX-r.left,e.clientY-r.top,20);
+  if(node){tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top-22)+'px';tip.textContent=node.name;canvas.style.cursor='pointer';}
+  else{tip.style.display='none';canvas.style.cursor='crosshair';}
+});
+canvas.addEventListener('mouseleave',()=>{tip.style.display='none';});
+
+document.getElementById('ss').addEventListener('change',e=>{
+  sN=e.target.value!==''?+e.target.value:null;pathN=[];document.getElementById('rs').style.display='none';draw();
+});
+document.getElementById('se').addEventListener('change',e=>{
+  eN=e.target.value!==''?+e.target.value:null;pathN=[];document.getElementById('rs').style.display='none';draw();
+});
+
+// ══ ALGO RUNNER ══
+function setAlgo(a){
+  algo=a;
+  document.getElementById('bd').classList.toggle('active',a==='d');
+  document.getElementById('ba').classList.toggle('active',a==='a');
+  document.getElementById('al').textContent=a==='d'?'DIJKSTRA':'A*';
+}
+
+function run(){
+  if(sN===null||eN===null){alert('Selecciona partida y destino.');return;}
+  if(sN===eN){alert('Partida y destino son iguales.');return;}
+  const res=algo==='d'?dijkstra(sN,eN):astar(sN,eN);
+  pathN=recPath(res.prev,sN,eN);
+  document.getElementById('rs').style.display='block';
+  if(!pathN.length||res.dist===Infinity){
+    document.getElementById('rd').textContent='∞';
+    document.getElementById('rp').innerHTML='<span style="color:#ff3c3c">Sin camino encontrado.</span>';
+    draw();return;
+  }
+  document.getElementById('rd').textContent=res.dist.toFixed(0)+' u';
+  document.getElementById('sv').textContent=res.nv;
+  document.getElementById('sp').textContent=pathN.length;
+  document.getElementById('rp').innerHTML=pathN.map((id,i)=>`<span class="pn">${N[id].name}</span>${i<pathN.length-1?'<span class="pa">→</span>':''}`).join(' ');
+  draw();
+}
+
+function clearAll(){
+  sN=null;eN=null;pathN=[];cMode='s';
+  document.getElementById('ss').value='';document.getElementById('se').value='';
+  document.getElementById('rs').style.display='none';
+  const ch=document.getElementById('ch');
+  ch.style.display='block';ch.style.opacity='1';
+  ch.textContent='1er clic → PARTIDA · 2do clic → DESTINO';
+  draw();
+}
+
+// ══ SELECTS ══
+const types={inter:'⬡',ammu:'🔫',customs:'🚗',safe:'🏠',club:'🥿',kino:'🎬',salon:'✂',garage:'🛞',simeon:'💰',cable:'🚡',carwash:'🫧'};
+['ss','se'].forEach(id=>{
+  const sel=document.getElementById(id);
+  [...N].sort((a,b)=>a.name.localeCompare(b.name)).forEach(n=>{
+    const o=document.createElement('option');
+    o.value=n.id;o.textContent=`${types[n.t]||'⬡'} ${n.name}`;sel.appendChild(o);
+  });
+});
+
+// ══ INIT ══
+img=new Image();
+img.onload=()=>resize();
+img.src='map.jpg';
+window.addEventListener('resize',resize);
+</script>
+</body>
+</html>

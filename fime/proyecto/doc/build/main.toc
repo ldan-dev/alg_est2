@@ -14,5 +14,5 @@
 \contentsline {section}{\numberline {1.5}Algoritmos}{4}{section.1.5}%
 \contentsline {subsection}{\numberline {1.5.1}Dijkstra}{4}{subsection.1.5.1}%
 \contentsline {subsection}{\numberline {1.5.2}A*}{7}{subsection.1.5.2}%
-\contentsline {section}{\numberline {1.6}Aplicaciones de los grafos en el Mundo Real}{8}{section.1.6}%
-\contentsline {chapter}{\numberline {2}Explicación del proyecto}{9}{chapter.2}%
+\contentsline {section}{\numberline {1.6}Aplicaciones de los grafos en el Mundo Real}{9}{section.1.6}%
+\contentsline {chapter}{\numberline {2}Explicación del proyecto}{10}{chapter.2}%

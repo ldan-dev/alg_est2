@@ -337,7 +337,7 @@ function DIJKSTRA(G, source):
 \end{verbatim}
 
 \subsubsection*{Implementación en Python (clases propias)}
-\begin{lstlisting}[language=Python,caption={Implementación de Dijkstra sin usar imports}]
+\begin{lstlisting}[language=Python,caption={Implementación de Dijkstra}]
 class MinHeap:
     def __init__(self):
         self.heap = []         # list of (key, priority)
@@ -466,6 +466,20 @@ admisible $h(n)$ (no sobreestima el costo restante) para priorizar la expansión
 nodos que parecen más prometedores hacia el objetivo. Es especialmente útil en espacios
 euclidianos (mapas) donde se puede usar la distancia euclidiana como heurística.
 
+\subsubsection*{Definición de heurística}
+Una \emph{heurística} $h(n)$ es una función que estima el coste restante desde un
+nodo $n$ hasta el objetivo. En el contexto de A* una heurística útil debe ser:
+- \textbf{Admisible:} nunca sobreestima el coste real mínimo restante ($h(n) \leq h^*(n)$),
+    lo que garantiza que A* encuentre una solución óptima cuando se usa con esta heurística.
+- \textbf{Consistente (monótona):} para toda arista $(u,v)$ se cumple
+    $h(u) \le h(v) + w(u,v)$; la consistencia implica admisibilidad y permite evitar
+    reexpansiones innecesarias.
+
+Ejemplos comunes: la distancia euclidiana o Manhattan entre posiciones en un mapa.
+Una heurística más informativa (más cercana al coste real) reduce el número de nodos
+que A* debe expandir, acelerando la búsqueda, mientras que una heurística débil
+se aproxima al comportamiento de Dijkstra.
+
 \subsubsection*{Ventajas y desventajas}
 - \textbf{Ventajas:} más eficiente que Dijkstra cuando la heurística es informativa,
   puede encontrar el camino óptimo si la heurística es admisible.
@@ -503,7 +517,7 @@ function A_STAR(G, start, goal, h):
 
 
 \subsubsection*{Implementación en Python (clases propias)}
-\begin{lstlisting}[language=Python,caption={Implementación de A* sin usar imports}]
+\begin{lstlisting}[language=Python,caption={Implementación de A*}]
 # Reutilizamos MinHeap y Graph definidas arriba, añadiendo A* como método.
 class GraphAStar(Graph):
     def a_star(self, start, goal, h):
