@@ -1,6 +1,80 @@
 from heapq import heappush, heappop
 import math
 from PIL import Image
+from typing import Tuple, Dict
+
+def bresenham_line(x0, y0, x1, y1):
+    """Yield integer coordinates on the line from (x0,y0) to (x1,y1)."""
+    dx = abs(x1 - x0)
+    dy = abs(y1 - y0)
+    x, y = x0, y0
+    sx = 1 if x0 < x1 else -1
+    sy = 1 if y0 < y1 else -1
+    if dx > dy:
+        err = dx // 2
+        while x != x1:
+            yield x, y
+            err -= dy
+            if err < 0:
+                y += sy
+                err += dx
+            x += sx
+        yield x, y
+    else:
+        err = dy // 2
+        while y != y1:
+            yield x, y
+            err -= dx
+            if err < 0:
+                x += sx
+                err += dy
+            y += sy
+        yield x, y
+
+def is_line_passable(grid, a: Tuple[int,int], b: Tuple[int,int]) -> bool:
+    """Return True if all pixels on straight line between a and b are passable."""
+    for x, y in bresenham_line(a[0], a[1], b[0], b[1]):
+        if not grid[y][x]:
+            return False
+    return True
+
+def build_graph_from_grid(grid, step: int = 6, connect_radius: int = 10):
+    """Build a reduced graph from a boolean passable `grid`.
+
+    - `step` controls sampling density (every `step` pixels).
+    - `connect_radius` is max pixel distance to attempt connections.
+
+    Returns: (nodes, adj) where nodes: dict[node_id]->(x,y), adj: dict[node_id]->dict(neighbor->weight)
+    """
+    H = len(grid)
+    W = len(grid[0])
+    nodes = {}
+    node_id = 0
+    # sample grid
+    samples = []
+    for y in range(0, H, step):
+        for x in range(0, W, step):
+            if grid[y][x]:
+                nodes[node_id] = (x, y)
+                samples.append(node_id)
+                node_id += 1
+    adj: Dict[int, Dict[int, float]] = {nid: {} for nid in nodes}
+    # connect nearby sampled nodes when line between is passable
+    for i in samples:
+        xi, yi = nodes[i]
+        for j in samples:
+            if i == j:
+                continue
+            xj, yj = nodes[j]
+            dx = xj - xi
+            dy = yj - yi
+            dist = math.hypot(dx, dy)
+            if dist <= 0 or dist > connect_radius:
+                continue
+            # check straight-line passability
+            if is_line_passable(grid, (xi, yi), (xj, yj)):
+                adj[i][j] = dist
+    return nodes, adj
 
 def build_grid_from_image(image_path, max_size=800):
     img = Image.open(image_path).convert("RGB")

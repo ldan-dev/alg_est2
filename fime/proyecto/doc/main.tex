@@ -73,7 +73,7 @@
 \begin{titlepage} % Portada
 
     \begin{flushleft}
-        \includegraphics[width=0.4\textwidth]{../../img/logo_ug.png} % Logo de la universidad
+        \includegraphics[width=0.4\textwidth]{../../tareas/img/logo_ug.png} % Logo de la universidad
     \end{flushleft}
 
     \begin{flushright}
@@ -94,6 +94,7 @@
         \textbf{UDA: } Algoritmos y Estructuras de Datos 2 \\
         \hspace*{4cm}
         \textbf{DOCENTE: } Dr. Yair Alejandro Andrade Ambriz \\
+
         \hspace*{4cm}
         \textbf{ALUMNO: }Leonardo Daniel Aviña Neri \\
         \hspace*{4cm}
@@ -107,7 +108,8 @@
     \vfill
 
     \begin{center}
-        \includegraphics[width=0.4\textwidth]{../../img/logo_grande.jpg} \\ % Imagen centrada al final
+        % \includegraphics[width=0.4\textwidth]{../../img/logo_grande.jpg} \\ % Imagen centrada al final
+        \includegraphics[width=0.4\textwidth]{../../tareas/img/logo_grande.jpg} \\ % Imagen centrada al final
         \vspace{0.3cm}
         Semestre Enero-Junio \the\year \\
         Campus Irapuato-Salamanca
@@ -149,6 +151,7 @@
 
 Un grafo $G$ se define como un par $G = (V, E)$ donde $V$ es un conjunto finito de vértices (nodos)
 y $E$ es un conjunto de aristas (o arcos) que conectan pares de vértices. Los grafos pueden ser
+
 \emph{dirigidos} o \emph{no dirigidos}, y pueden tener \emph{pesos} en las aristas (grafos ponderados).
 Los grafos son modelos fundamentales para representar relaciones y conexiones en sistemas reales
 \cite{cormen2009,sedgewick2011}.
@@ -169,6 +172,75 @@ Los grafos son modelos fundamentales para representar relaciones y conexiones en
 BFS (Breadth-First Search) y DFS (Depth-First Search) son recorridos fundamentales. Se usan
 para explorar componentes, detectar ciclos y generar ordenamientos topológicos (en DAGs).
 Complejidad temporal: $\mathcal{O}(|V| + |E|)$ usando listas de adyacencia.
+
+\subsubsection*{Pseudocódigo}
+\paragraph{BFS (iterativo, por niveles)}
+\begin{verbatim}
+function BFS(G, start):
+    // Inicializar estado: ningún vértice visitado ni predecesor
+    for each vertex v in G:
+        visited[v] := false    // marca para saber si se exploró v
+        prev[v] := null        // guardar predecesor en el árbol BFS
+    Q := empty queue           // cola FIFO para niveles
+
+    // Empezar desde la fuente
+    visited[start] := true    // fuente marcada como visitada
+    Q.enqueue(start)          // encolar la fuente
+
+    // Explorar por niveles
+    while Q not empty:
+        u := Q.dequeue()      // tomar el siguiente vértice del nivel actual
+        for each neighbor v of u:
+            if not visited[v]:
+                visited[v] := true    // marcar que v será visitado
+                prev[v] := u          // el camino a v pasa por u
+                Q.enqueue(v)          // encolar para explorar su vecindario
+    return prev                 // árbol de recorridos (predecesores)
+\end{verbatim}
+
+\paragraph{DFS iterativo (cíclico, usando pila)}
+\begin{verbatim}
+function DFS_ITERATIVE(G, start):
+    // Inicializar estado
+    for each vertex v in G:
+        visited[v] := false    // no explorado
+        prev[v] := null        // sin predecesor conocido
+    S := empty stack           // pila LIFO para recorrido profundo
+
+    // Iniciar desde el nodo raíz
+    S.push(start)
+    while S not empty:
+        u := S.pop()          // tomar el último nodo añadido
+        if not visited[u]:
+            visited[u] := true    // marcar al llegar
+            // empujar vecinos para explorar profundidad primero
+            for each neighbor v of u:
+                if not visited[v]:
+                    prev[v] := u     // registrar quién lo descubrió
+                    S.push(v)        // se explorará más tarde (LIFO)
+    return prev                 // devuelve árbol de descubrimiento
+\end{verbatim}
+
+\paragraph{DFS recursivo}
+\begin{verbatim}
+procedure DFS_RECURSIVE(G):
+    // Inicializar marcadores
+    for each vertex v in G:
+        visited[v] := false    // no visitado aún
+        prev[v] := null        // sin predecesor
+
+    // Ejecutar DFS para cada componente conectada
+    for each vertex v in G:
+        if not visited[v]:
+            DFS_VISIT(v)       // iniciar DFS desde v si no fue visitado
+
+procedure DFS_VISIT(u):
+    visited[u] := true        // marcar al entrar en el nodo
+    for each neighbor v of u:
+        if not visited[v]:
+            prev[v] := u       // v fue descubierto desde u
+            DFS_VISIT(v)      // recursión: explorar completamente v antes de continuar
+\end{verbatim}
 
 \subsection{Caminos mínimos}
 - \textbf{Dijkstra:} encuentra caminos mínimos con aristas no negativas. Complejidad típica
@@ -223,6 +295,7 @@ algoritmos y representaciones comunes.
         Lista de adyacencia & $\mathcal{O}(|V| + |E|)$ \\
         Matriz de adyacencia & $\mathcal{O}(|V|^2)$ \\
         Estructuras auxiliares (montículo, distancias) & $\mathcal{O}(|V|)$ \\
+
         \bottomrule
     \end{tabular}
 \end{table}
@@ -244,20 +317,23 @@ para extraer el vértice con menor distancia estimada y relaja sus aristas.
 \subsubsection*{Pseudocódigo}
 \begin{verbatim}
 function DIJKSTRA(G, source):
+    // Inicializar: ninguna distancia conocida, sin predecesores
     for each vertex v in G:
-        dist[v] := +inf
-        prev[v] := null
-    dist[source] := 0
-    Q := priority queue with (source, 0)
+        dist[v] := +inf        // distancia desconocida -> infinito
+        prev[v] := null        // predecesor desconocido
+    dist[source] := 0         // distancia de la fuente a sí misma = 0
+    Q := priority queue with (source, 0)  // cola por prioridad (distancia)
+
+    // Extraemos el nodo con menor distancia estimada y relajamos sus aristas
     while Q not empty:
-        u := Q.pop_min()
+        u := Q.pop_min()      // tomar vértice más prometedor
         for each neighbor v of u with weight w:
-            alt := dist[u] + w
-            if alt < dist[v]:
-                dist[v] := alt
-                prev[v] := u
-                Q.decrease_key(v, alt) or Q.push(v, alt)
-    return dist, prev
+            alt := dist[u] + w    // coste si vamos a v pasando por u
+            if alt < dist[v]:     // si encontramos un camino mejor
+                dist[v] := alt    // actualizar mejor distancia conocida
+                prev[v] := u      // actualizar predecesor en el camino
+                Q.decrease_key(v, alt) or Q.push(v, alt)  // actualizar prioridad
+    return dist, prev          // dist: costes mínimos; prev: árbol de caminos
 \end{verbatim}
 
 \subsubsection*{Implementación en Python (clases propias)}
@@ -396,28 +472,35 @@ euclidianos (mapas) donde se puede usar la distancia euclidiana como heurística
 - \textbf{Desventajas:} si la heurística es débil o no admisible, puede comportarse igual
   o peor que Dijkstra; requiere diseñar/definir una heurística adecuada.
 
+
 \subsubsection*{Pseudocódigo}
 \begin{verbatim}
 function A_STAR(G, start, goal, h):
+    // Inicializar cost g (distancia desde inicio) y f (g + heurística)
     for each vertex v in G:
-        g[v] := +inf
-        f[v] := +inf
-        cameFrom[v] := null
-    g[start] := 0
-    f[start] := h(start)
-    openSet := priority queue with (start, f[start])
+        g[v] := +inf          // coste desde start desconocido
+        f[v] := +inf          // estimación total (g + h)
+        cameFrom[v] := null   // para reconstruir camino
+    g[start] := 0            // coste de inicio a inicio = 0
+    f[start] := h(start)     // estimación total inicial
+    openSet := priority queue with (start, f[start])  // nodos a explorar
+
+    // Bucle principal: expandir nodo con menor f (más prometedor)
     while openSet not empty:
-        current := openSet.pop_min()
-        if current == goal: return reconstruct_path(cameFrom, current)
+        current := openSet.pop_min()  // nodo con menor f
+        if current == goal:
+            return reconstruct_path(cameFrom, current)  // camino encontrado
         for each neighbor in neighbors(current):
             tentative_g := g[current] + weight(current, neighbor)
+            // si el camino pasando por 'current' mejora g[neighbor]
             if tentative_g < g[neighbor]:
-                cameFrom[neighbor] := current
-                g[neighbor] := tentative_g
-                f[neighbor] := g[neighbor] + h(neighbor)
-                openSet.push(neighbor, f[neighbor])
-    return failure
+                cameFrom[neighbor] := current   // actualizar predecesor
+                g[neighbor] := tentative_g     // mejorar coste conocido
+                f[neighbor] := g[neighbor] + h(neighbor) // actualizar estimación
+                openSet.push(neighbor, f[neighbor]) // añadir/actualizar en la cola
+    return failure  // no hay camino al objetivo
 \end{verbatim}
+
 
 \subsubsection*{Implementación en Python (clases propias)}
 \begin{lstlisting}[language=Python,caption={Implementación de A* sin usar imports}]
