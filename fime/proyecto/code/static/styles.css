@@ -1,6 +1,0 @@
-body{ font-family: Arial, sans-serif; background:#111; color:#eee; margin:16px }
-h1{ font-size:18px }
-#controls{ margin-bottom:10px }
-#canvasWrap{ border:1px solid #444; display:inline-block }
-canvas{ max-width:100%; height:auto; display:block }
-#info{ margin-top:6px; font-size:13px; color:#ddd }
