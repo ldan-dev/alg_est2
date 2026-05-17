@@ -18,43 +18,40 @@ import os
 import math
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-IMAGEN_MAPA = os.path.join(BASE_DIR, "map.jpg")
+MAP_FILE = os.path.join(BASE_DIR, "map.jpg")
 
-ARCHIVO_NODOS = os.path.join(BASE_DIR, "nodos.csv")
-ARCHIVO_ARISTAS = os.path.join(BASE_DIR, "aristas.csv")
+NODES_FILE = os.path.join(BASE_DIR, "nodos.csv")
+EDGES_FILE = os.path.join(BASE_DIR, "aristas.csv")
 
-# ==========================================
-# 1. COLA DE PRIORIDAD (Requisito: 4 puntos)
-# ==========================================
-class ColaPrioridad:
+
+class PriorityQueue:
     def __init__(self):
         self.elementos = []
     
-    def esta_vacia(self):
+    def is_empty(self):
         return len(self.elementos) == 0
     
-    def poner(self, item, prioridad):
+    def push(self, item, prioridad):
         heapq.heappush(self.elementos, (prioridad, item))
     
-    def sacar(self):
+    def pop(self):
         return heapq.heappop(self.elementos)[1]
 
-# ==========================================
-# 2. ALGORITMOS: DIJKSTRA Y A*
-# ==========================================
+
+
 def calcular_heuristica(coord_actual, coord_meta):
     """Distancia en línea recta (Euclidiana) para A*"""
     return math.sqrt((coord_actual[0] - coord_meta[0])**2 + (coord_actual[1] - coord_meta[1])**2)
 
 def buscar_ruta(grafo, coordenadas, inicio_id, meta_id, algoritmo):
-    frontera = ColaPrioridad()
-    frontera.poner(inicio_id, 0)
+    frontera = PriorityQueue()
+    frontera.push(inicio_id, 0)
     
     origen = {inicio_id: None}
     costo_acumulado = {inicio_id: 0}
 
-    while not frontera.esta_vacia():
-        actual = frontera.sacar()
+    while not frontera.is_empty():
+        actual = frontera.pop()
         
         if actual == meta_id:
             break
@@ -73,7 +70,7 @@ def buscar_ruta(grafo, coordenadas, inicio_id, meta_id, algoritmo):
                 else: # Dijkstra
                     prioridad = nuevo_costo
                 
-                frontera.poner(vecino, prioridad)
+                frontera.push(vecino, prioridad)
                 origen[vecino] = actual
                 
     return origen, costo_acumulado
@@ -115,7 +112,7 @@ class AppGPS:
     def cargar_datos(self):
         try:
             # 1. Cargar Nodos
-            with open(ARCHIVO_NODOS, mode='r', encoding='utf-8') as f:
+            with open(NODES_FILE, mode='r', encoding='utf-8') as f:
                 reader = csv.DictReader(f)
                 for row in reader:
                     nodo_id = row['id']
@@ -132,7 +129,7 @@ class AppGPS:
                         self.nombre_a_id[nombre] = nodo_id
             
             # 2. Cargar Aristas (Grafo Bidireccional)
-            with open(ARCHIVO_ARISTAS, mode='r', encoding='utf-8') as f:
+            with open(EDGES_FILE, mode='r', encoding='utf-8') as f:
                 reader = csv.DictReader(f)
                 for row in reader:
                     n1 = row['nodo_origen']
@@ -182,7 +179,7 @@ class AppGPS:
         
         try:
             # Pon aquí el nombre exacto de tu imagen
-            img_pil = Image.open(IMAGEN_MAPA) 
+            img_pil = Image.open(MAP_FILE) 
             self.img_mapa = ImageTk.PhotoImage(img_pil)
             self.canvas.create_image(0, 0, anchor=tk.NW, image=self.img_mapa)
             self.root.geometry(f"{img_pil.width + 280}x{img_pil.height}")

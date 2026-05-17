@@ -15,8 +15,8 @@ import tkinter as tk
 from tkinter import simpledialog, messagebox
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-IMAGEN_MAPA = os.path.join(BASE_DIR, "map.jpg")
-ARCHIVO_NODOS = os.path.join(BASE_DIR, "nodos.csv")
+MAP_FILE = os.path.join(BASE_DIR, "map.jpg")
+NODES_FILE = os.path.join(BASE_DIR, "nodos.csv")
 
 root = tk.Tk()
 root.withdraw()
@@ -58,9 +58,9 @@ def clic_nodos(event, x, y, flags, param):
         id_contador += 1
 
 # cargar imagen
-imagen = cv2.imread(IMAGEN_MAPA)
+imagen = cv2.imread(MAP_FILE)
 if imagen is None:
-    messagebox.showerror("Error", f"No se encontró la imagen {IMAGEN_MAPA}")
+    messagebox.showerror("Error", f"No se encontró la imagen {MAP_FILE}")
     exit()
 
 cv2.imshow("Mapeador Pro - GTA", imagen)
@@ -76,10 +76,10 @@ while True:
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
 
-with open(ARCHIVO_NODOS, mode='w', newline='', encoding='utf-8') as file:
+with open(NODES_FILE, mode='w', newline='', encoding='utf-8') as file:
     writer = csv.writer(file)
     writer.writerow(["id", "x", "y", "tipo", "nombre"])
     writer.writerows(nodos)
 
 cv2.destroyAllWindows()
-print(f"\n¡Éxito! Se han guardado {len(nodos)} nodos en '{ARCHIVO_NODOS}'.")
+print(f"\n¡Éxito! Se han guardado {len(nodos)} nodos en '{NODES_FILE}'.")
