@@ -29,7 +29,7 @@ def clic_nodes(event, x: int, y: int, flags, param):
     """Maneja los clics del raton para crear nodos en el mapa."""
     global id_contador, imagen
     
-    if event == cv2.EVENT_LBUTTONDOWN:
+    if event == cv2.EVENT_LBUTTONDOWN:  # cv2 eventos: LBUTTONDOWN, RBUTTONDOWN, MOUSEMOVE, etc
 
         es_lugar = messagebox.askyesno("Tipo de Nodo", "Es este un LUGAR DE INTERES (Peluqueria, Tienda, etc)?\n\n(Si es solo una esquina para la ruta, elige NO)")
         
@@ -46,11 +46,11 @@ def clic_nodes(event, x: int, y: int, flags, param):
         # Dibujar en el mapa para referencia visual
         if tipo == "lugar":
             # Circulo azul y nombre para lugares
-            cv2.circle(imagen, (x, y), 6, (255, 0, 0), -1) 
+            cv2.circle(imagen, (x, y), 6, (255, 0, 0), -1)  # (centro, radio, BGR, -1=llenar) 
             cv2.putText(imagen, nombre, (x + 10, y - 10), 
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 0), 2)
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 0), 2)  # cv2 dibuja EN la imagen
         else:
-            # Rojo pequeno para nodos de ruta
+            # rojo pequeno para nodos de ruta
             cv2.circle(imagen, (x, y), 3, (0, 0, 255), -1)
             cv2.putText(imagen, str(id_contador), (x + 5, y - 5), 
                         cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1)
@@ -59,7 +59,7 @@ def clic_nodes(event, x: int, y: int, flags, param):
         print(f"Registrado: {node_id} | Tipo: {tipo} | Nombre: {nombre}")
         id_contador += 1
 
-# Cargar imagen
+# cargar imagen
 imagen = cv2.imread(MAP_FILE)
 if imagen is None:
     messagebox.showerror("Error", f"No se encontro la imagen {MAP_FILE}")
@@ -74,7 +74,7 @@ print("2. Responde a las ventanas emergentes.")
 print("3. Presiona 'q' en el teclado para GUARDAR TODO Y SALIR.")
 
 while True:
-    # No dejar que las ventanas de tkinter bloqueen el proceso
+    # cv2.waitKey(1): espera 1ms sin bloquear. & 0xFF para compatibilidad 64-bit
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
 

@@ -11,8 +11,21 @@
 \contentsline {subsection}{\numberline {1.3.3}Inserción / Eliminación / Actualización}{4}{subsection.1.3.3}%
 \contentsline {subsection}{\numberline {1.3.4}Otras operaciones}{4}{subsection.1.3.4}%
 \contentsline {section}{\numberline {1.4}Complejidades Temporales y Espaciales}{4}{section.1.4}%
-\contentsline {section}{\numberline {1.5}Algoritmos}{4}{section.1.5}%
-\contentsline {subsection}{\numberline {1.5.1}Dijkstra}{4}{subsection.1.5.1}%
-\contentsline {subsection}{\numberline {1.5.2}A*}{7}{subsection.1.5.2}%
-\contentsline {section}{\numberline {1.6}Aplicaciones de los grafos en el Mundo Real}{9}{section.1.6}%
-\contentsline {chapter}{\numberline {2}Explicación del proyecto}{10}{chapter.2}%
+\contentsline {chapter}{\numberline {2}Explicación del proyecto}{5}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Descripción General}{5}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Arquitectura}{5}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Métodos Principales}{5}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}UIGps (Interface Gráfica)}{5}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Graph (Pathfinding)}{6}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}PriorityQueue (Heap Binario)}{6}{subsection.2.3.3}%
+\contentsline {section}{\numberline {2.4}Comparación: Dijkstra vs A*}{6}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Dijkstra (Búsqueda de costo mínimo)}{6}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}A* (Búsqueda informada con heurística)}{6}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Heurísticas Implementadas}{7}{subsection.2.4.3}%
+\contentsline {subsection}{\numberline {2.4.4}Ranking de restricción}{7}{subsection.2.4.4}%
+\contentsline {section}{\numberline {2.5}Estructura de Datos: Montículo (Heap) Binario}{7}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Flujo de Ejecución}{8}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Mapeo de Nodos y Aristas}{9}{section.2.7}%
+\contentsline {subsection}{\numberline {2.7.1}Formato CSV}{10}{subsection.2.7.1}%
+\contentsline {subsection}{\numberline {2.7.2}Tipos de nodos}{10}{subsection.2.7.2}%
+\contentsline {section}{\numberline {2.8}Sistema de Velocidades y Vehículos}{10}{section.2.8}%

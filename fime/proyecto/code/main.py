@@ -36,9 +36,10 @@ def main():
         accent_lime="#39FF14"
     )
     
+    # config.set_window_size(1080, 720)
     config.set_window_size(3500, 1920)
-    
-    config.set_scale(2.5)
+
+    config.set_scale(2.5) # 2.5 km por pixel
     
     graph = Graph(directed=False)
     

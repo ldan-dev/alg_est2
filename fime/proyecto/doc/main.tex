@@ -301,280 +301,124 @@ algoritmos y representaciones comunes.
 \end{table}
 
 
-\section{Algoritmos}
+% \section{Algoritmos}
 
-\subsection{Dijkstra}
-\subsubsection*{Descripción}
-Dijkstra es un algoritmo para encontrar caminos mínimos desde un vértice fuente a todos
-los demás vértices en un grafo con pesos no negativos. Usa una estructura de prioridad
-para extraer el vértice con menor distancia estimada y relaja sus aristas.
+% \subsection{Dijkstra}
+% \subsubsection*{Descripción}
+% Dijkstra es un algoritmo para encontrar caminos mínimos desde un vértice fuente a todos
+% los demás vértices en un grafo con pesos no negativos. Usa una estructura de prioridad
+% para extraer el vértice con menor distancia estimada y relaja sus aristas.
 
-\subsubsection*{Ventajas y desventajas}
-- \textbf{Ventajas:} exacto para pesos no negativos, relativamente eficiente con montículos.
-- \textbf{Desventajas:} no soporta pesos negativos; rendimiento depende de la implementación
-  del montículo/cola de prioridad.
+% \subsubsection*{Ventajas y desventajas}
+% - \textbf{Ventajas:} exacto para pesos no negativos, relativamente eficiente con montículos.
+% - \textbf{Desventajas:} no soporta pesos negativos; rendimiento depende de la implementación
+%   del montículo/cola de prioridad.
 
-\subsubsection*{Pseudocódigo}
-\begin{verbatim}
-function DIJKSTRA(G, source):
-    // Inicializar: ninguna distancia conocida, sin predecesores
-    for each vertex v in G:
-        dist[v] := +inf        // distancia desconocida -> infinito
-        prev[v] := null        // predecesor desconocido
-    dist[source] := 0         // distancia de la fuente a sí misma = 0
-    Q := priority queue with (source, 0)  // cola por prioridad (distancia)
+% \subsubsection*{Pseudocódigo}
+% \begin{verbatim}
+% function DIJKSTRA(G, source):
+%     // Inicializar: ninguna distancia conocida, sin predecesores
+%     for each vertex v in G:
+%         dist[v] := +inf        // distancia desconocida -> infinito
+%         prev[v] := null        // predecesor desconocido
+%     dist[source] := 0         // distancia de la fuente a sí misma = 0
+%     Q := priority queue with (source, 0)  // cola por prioridad (distancia)
 
-    // Extraemos el nodo con menor distancia estimada y relajamos sus aristas
-    while Q not empty:
-        u := Q.pop_min()      // tomar vértice más prometedor
-        for each neighbor v of u with weight w:
-            alt := dist[u] + w    // coste si vamos a v pasando por u
-            if alt < dist[v]:     // si encontramos un camino mejor
-                dist[v] := alt    // actualizar mejor distancia conocida
-                prev[v] := u      // actualizar predecesor en el camino
-                Q.decrease_key(v, alt) or Q.push(v, alt)  // actualizar prioridad
-    return dist, prev          // dist: costes mínimos; prev: árbol de caminos
-\end{verbatim}
-
-\subsubsection*{Implementación en Python (clases propias)}
-\begin{lstlisting}[language=Python,caption={Implementación de Dijkstra}]
-class MinHeap:
-    def __init__(self):
-        self.heap = []         # list of (key, priority)
-        self.pos = {}          # key -> index in heap
-
-    def _swap(self, i, j):
-        self.heap[i], self.heap[j] = self.heap[j], self.heap[i]
-        self.pos[self.heap[i][0]] = i
-        self.pos[self.heap[j][0]] = j
-
-    def _sift_up(self, idx):
-        while idx > 0:
-            parent = (idx - 1) // 2
-            if self.heap[parent][1] <= self.heap[idx][1]:
-                break
-            self._swap(parent, idx)
-            idx = parent
-
-    def _sift_down(self, idx):
-        n = len(self.heap)
-        while True:
-            left = 2*idx + 1
-            right = left + 1
-            smallest = idx
-            if left < n and self.heap[left][1] < self.heap[smallest][1]:
-                smallest = left
-            if right < n and self.heap[right][1] < self.heap[smallest][1]:
-                smallest = right
-            if smallest == idx:
-                break
-            self._swap(idx, smallest)
-            idx = smallest
-
-    def push(self, key, priority):
-        if key in self.pos:
-            self.decrease_key(key, priority)
-            return
-        idx = len(self.heap)
-        self.heap.append((key, priority))
-        self.pos[key] = idx
-        self._sift_up(idx)
-
-    def decrease_key(self, key, priority):
-        idx = self.pos.get(key)
-        if idx is None:
-            self.push(key, priority)
-            return
-        if priority >= self.heap[idx][1]:
-            return
-        self.heap[idx] = (key, priority)
-        self._sift_up(idx)
-
-    def pop(self):
-        if not self.heap:
-            return None
-        root = self.heap[0]
-        last = self.heap.pop()
-        del self.pos[root[0]]
-        if self.heap:
-            self.heap[0] = last
-            self.pos[last[0]] = 0
-            self._sift_down(0)
-        return root[0], root[1]
-
-    def empty(self):
-        return len(self.heap) == 0
+%     // Extraemos el nodo con menor distancia estimada y relajamos sus aristas
+%     while Q not empty:
+%         u := Q.pop_min()      // tomar vértice más prometedor
+%         for each neighbor v of u with weight w:
+%             alt := dist[u] + w    // coste si vamos a v pasando por u
+%             if alt < dist[v]:     // si encontramos un camino mejor
+%                 dist[v] := alt    // actualizar mejor distancia conocida
+%                 prev[v] := u      // actualizar predecesor en el camino
+%                 Q.decrease_key(v, alt) or Q.push(v, alt)  // actualizar prioridad
+%     return dist, prev          // dist: costes mínimos; prev: árbol de caminos
+% \end{verbatim}
 
 
-class Graph:
-    def __init__(self):
-        self.adj = {}  # node -> list of (neighbor, weight)
+% \subsubsection*{Complejidad}
+% Dijkstra con un montículo binario implementado como arriba tiene complejidad
+% \(\mathcal{O}(|E| + |V|\log|V|)\).
 
-    def add_vertex(self, v):
-        if v not in self.adj:
-            self.adj[v] = []
+% \subsection{A*}
+% \subsubsection*{Descripción}
+% A* es una variante de búsqueda de caminos mínimos que incorpora una heurística
+% admisible $h(n)$ (no sobreestima el costo restante) para priorizar la expansión de
+% nodos que parecen más prometedores hacia el objetivo. Es especialmente útil en espacios
+% euclidianos (mapas) donde se puede usar la distancia euclidiana como heurística.
 
-    def add_edge(self, u, v, w=1, directed=False):
-        self.add_vertex(u); self.add_vertex(v)
-        self.adj[u].append((v, w))
-        if not directed:
-            self.adj[v].append((u, w))
+% \subsubsection*{Definición de heurística}
+% Una \emph{heurística} $h(n)$ es una función que estima el coste restante desde un
+% nodo $n$ hasta el objetivo. En el contexto de A* una heurística útil debe ser:
+% - \textbf{Admisible:} nunca sobreestima el coste real mínimo restante ($h(n) \leq h^*(n)$),
+%     lo que garantiza que A* encuentre una solución óptima cuando se usa con esta heurística.
+% - \textbf{Consistente (monótona):} para toda arista $(u,v)$ se cumple
+%     $h(u) \le h(v) + w(u,v)$; la consistencia implica admisibilidad y permite evitar
+%     reexpansiones innecesarias.
 
-    def dijkstra(self, source):
-        dist = {v: float('inf') for v in self.adj}
-        prev = {v: None for v in self.adj}
-        dist[source] = 0
-        pq = MinHeap()
-        pq.push(source, 0)
-        while not pq.empty():
-            u, du = pq.pop()
-            if du > dist[u]:
-                continue
-            for v, w in self.adj[u]:
-                alt = dist[u] + w
-                if alt < dist[v]:
-                    dist[v] = alt
-                    prev[v] = u
-                    pq.push(v, alt)
-        return dist, prev
+% Ejemplos comunes: la distancia euclidiana o Manhattan entre posiciones en un mapa.
+% Una heurística más informativa (más cercana al coste real) reduce el número de nodos
+% que A* debe expandir, acelerando la búsqueda, mientras que una heurística débil
+% se aproxima al comportamiento de Dijkstra.
 
-    def reconstruct_path(self, prev, target):
-        path = []
-        u = target
-        while u is not None:
-            path.append(u)
-            u = prev[u]
-        path.reverse()
-        return path
-
-# Ejemplo de uso:
-# g = Graph()
-# g.add_edge('A','B',2)
-# g.add_edge('A','C',5)
-# dist, prev = g.dijkstra('A')
-# print(dist, g.reconstruct_path(prev, 'B'))
-\end{lstlisting}
-
-\subsubsection*{Complejidad}
-Dijkstra con un montículo binario implementado como arriba tiene complejidad
-\(\mathcal{O}(|E| + |V|\log|V|)\).
-
-\subsection{A*}
-\subsubsection*{Descripción}
-A* es una variante de búsqueda de caminos mínimos que incorpora una heurística
-admisible $h(n)$ (no sobreestima el costo restante) para priorizar la expansión de
-nodos que parecen más prometedores hacia el objetivo. Es especialmente útil en espacios
-euclidianos (mapas) donde se puede usar la distancia euclidiana como heurística.
-
-\subsubsection*{Definición de heurística}
-Una \emph{heurística} $h(n)$ es una función que estima el coste restante desde un
-nodo $n$ hasta el objetivo. En el contexto de A* una heurística útil debe ser:
-- \textbf{Admisible:} nunca sobreestima el coste real mínimo restante ($h(n) \leq h^*(n)$),
-    lo que garantiza que A* encuentre una solución óptima cuando se usa con esta heurística.
-- \textbf{Consistente (monótona):} para toda arista $(u,v)$ se cumple
-    $h(u) \le h(v) + w(u,v)$; la consistencia implica admisibilidad y permite evitar
-    reexpansiones innecesarias.
-
-Ejemplos comunes: la distancia euclidiana o Manhattan entre posiciones en un mapa.
-Una heurística más informativa (más cercana al coste real) reduce el número de nodos
-que A* debe expandir, acelerando la búsqueda, mientras que una heurística débil
-se aproxima al comportamiento de Dijkstra.
-
-\subsubsection*{Ventajas y desventajas}
-- \textbf{Ventajas:} más eficiente que Dijkstra cuando la heurística es informativa,
-  puede encontrar el camino óptimo si la heurística es admisible.
-- \textbf{Desventajas:} si la heurística es débil o no admisible, puede comportarse igual
-  o peor que Dijkstra; requiere diseñar/definir una heurística adecuada.
+% \subsubsection*{Ventajas y desventajas}
+% - \textbf{Ventajas:} más eficiente que Dijkstra cuando la heurística es informativa,
+%   puede encontrar el camino óptimo si la heurística es admisible.
+% - \textbf{Desventajas:} si la heurística es débil o no admisible, puede comportarse igual
+%   o peor que Dijkstra; requiere diseñar/definir una heurística adecuada.
 
 
-\subsubsection*{Pseudocódigo}
-\begin{verbatim}
-function A_STAR(G, start, goal, h):
-    // Inicializar cost g (distancia desde inicio) y f (g + heurística)
-    for each vertex v in G:
-        g[v] := +inf          // coste desde start desconocido
-        f[v] := +inf          // estimación total (g + h)
-        cameFrom[v] := null   // para reconstruir camino
-    g[start] := 0            // coste de inicio a inicio = 0
-    f[start] := h(start)     // estimación total inicial
-    openSet := priority queue with (start, f[start])  // nodos a explorar
+% \subsubsection*{Pseudocódigo}
+% \begin{verbatim}
+% function A_STAR(G, start, goal, h):
+%     // Inicializar cost g (distancia desde inicio) y f (g + heurística)
+%     for each vertex v in G:
+%         g[v] := +inf          // coste desde start desconocido
+%         f[v] := +inf          // estimación total (g + h)
+%         cameFrom[v] := null   // para reconstruir camino
+%     g[start] := 0            // coste de inicio a inicio = 0
+%     f[start] := h(start)     // estimación total inicial
+%     openSet := priority queue with (start, f[start])  // nodos a explorar
 
-    // Bucle principal: expandir nodo con menor f (más prometedor)
-    while openSet not empty:
-        current := openSet.pop_min()  // nodo con menor f
-        if current == goal:
-            return reconstruct_path(cameFrom, current)  // camino encontrado
-        for each neighbor in neighbors(current):
-            tentative_g := g[current] + weight(current, neighbor)
-            // si el camino pasando por 'current' mejora g[neighbor]
-            if tentative_g < g[neighbor]:
-                cameFrom[neighbor] := current   // actualizar predecesor
-                g[neighbor] := tentative_g     // mejorar coste conocido
-                f[neighbor] := g[neighbor] + h(neighbor) // actualizar estimación
-                openSet.push(neighbor, f[neighbor]) // añadir/actualizar en la cola
-    return failure  // no hay camino al objetivo
-\end{verbatim}
+%     // Bucle principal: expandir nodo con menor f (más prometedor)
+%     while openSet not empty:
+%         current := openSet.pop_min()  // nodo con menor f
+%         if current == goal:
+%             return reconstruct_path(cameFrom, current)  // camino encontrado
+%         for each neighbor in neighbors(current):
+%             tentative_g := g[current] + weight(current, neighbor)
+%             // si el camino pasando por 'current' mejora g[neighbor]
+%             if tentative_g < g[neighbor]:
+%                 cameFrom[neighbor] := current   // actualizar predecesor
+%                 g[neighbor] := tentative_g     // mejorar coste conocido
+%                 f[neighbor] := g[neighbor] + h(neighbor) // actualizar estimación
+%                 openSet.push(neighbor, f[neighbor]) // añadir/actualizar en la cola
+%     return failure  // no hay camino al objetivo
+% \end{verbatim}
 
 
-\subsubsection*{Implementación en Python (clases propias)}
-\begin{lstlisting}[language=Python,caption={Implementación de A*}]
-# Reutilizamos MinHeap y Graph definidas arriba, añadiendo A* como método.
-class GraphAStar(Graph):
-    def a_star(self, start, goal, h):
-        g = {v: float('inf') for v in self.adj}
-        f = {v: float('inf') for v in self.adj}
-        cameFrom = {v: None for v in self.adj}
-        g[start] = 0
-        f[start] = h(start)
-        openSet = MinHeap()
-        openSet.push(start, f[start])
-        closed = set()
-        while not openSet.empty():
-            current, _ = openSet.pop()
-            if current == goal:
-                return self.reconstruct_path(cameFrom, goal), g[goal]
-            if current in closed:
-                continue
-            closed.add(current)
-            for neighbor, w in self.adj[current]:
-                tentative_g = g[current] + w
-                if tentative_g < g[neighbor]:
-                    cameFrom[neighbor] = current
-                    g[neighbor] = tentative_g
-                    f_val = tentative_g + h(neighbor)
-                    f[neighbor] = f_val
-                    openSet.push(neighbor, f_val)
-        return None, float('inf')
+% \subsubsection*{Complejidad}
+% En el peor caso A* tiene complejidad similar a Dijkstra, aproximadamente
+% \(\mathcal{O}(|E| + |V|\log|V|)\), pero en la práctica puede expandir muchos menos
+% nodos si la heurística es buena.
 
-# Ejemplo de heurística y uso:
-# def heuristic(u):
-#     return 0  # trivial -> A* se comporta como Dijkstra
-# g = GraphAStar()
-# ... construir grafo con coordenadas para usar heurística euclidiana ...
-# path, cost = g.a_star('A','B', heuristic)
-\end{lstlisting}
-
-\subsubsection*{Complejidad}
-En el peor caso A* tiene complejidad similar a Dijkstra, aproximadamente
-\(\mathcal{O}(|E| + |V|\log|V|)\), pero en la práctica puede expandir muchos menos
-nodos si la heurística es buena.
-
-\subsubsection*{Aplicaciones}
-- Navegación y planificación de rutas (juegos, robótica, GPS).
-- Búsqueda en espacios de estados con heurísticas admisibles (p. ej. puzzles).
+% \subsubsection*{Aplicaciones}
+% - Navegación y planificación de rutas (juegos, robótica, GPS).
+% - Búsqueda en espacios de estados con heurísticas admisibles (p. ej. puzzles).
 
 
 
-\section{Aplicaciones de los grafos en el Mundo Real}
-\begin{itemize}
-    \item Planificación de rutas y navegación (mapas y GPS): Dijkstra, A*.
-    \item Redes de comunicación y enrutamiento (Internet, redes celulares).
-    \item Análisis de redes sociales: difusión, centralidad y comunidades.
-    \item Logística y optimización de rutas para transporte y reparto.
-    \item Recomendadores y motores de búsqueda (grafos de relaciones).
-    \item Bioinformática: redes de interacción proteína-proteína, ensamblaje de genomas.
-    \item Juegos y simulaciones: IA para movimiento y toma de decisiones.
-\end{itemize}
+% \section{Aplicaciones de los grafos en el Mundo Real}
+% \begin{itemize}
+%     \item Planificación de rutas y navegación (mapas y GPS): Dijkstra, A*.
+%     \item Redes de comunicación y enrutamiento (Internet, redes celulares).
+%     \item Análisis de redes sociales: difusión, centralidad y comunidades.
+%     \item Logística y optimización de rutas para transporte y reparto.
+%     \item Recomendadores y motores de búsqueda (grafos de relaciones).
+%     \item Bioinformática: redes de interacción proteína-proteína, ensamblaje de genomas.
+%     \item Juegos y simulaciones: IA para movimiento y toma de decisiones.
+% \end{itemize}
 
 \newpage
 
@@ -582,32 +426,275 @@ nodos si la heurística es buena.
 
 \chapter{Explicación del proyecto}
 
+\section{Descripción General}
 
-% \section{Código}
+El proyecto implementa un sistema de navegación GPS que encuentra la ruta óptima entre dos ubicaciones
+en un mapa usando algoritmos de pathfinding. La aplicación permite elegir entre \textbf{Dijkstra} y 
+\textbf{A*} con 3 heurísticas distintas (euclideana, manhattan, chebyshev), seleccionar vehículos con 
+límites de velocidad, y visualizar la ruta en tiempo real sobre un mapa interactivo del videojuego GTA V
 
-% La implementación se divide en dos archivos Python ubicados en la carpeta \texttt{code/}:
+Librerías usadas: Tkinter (GUI), PIL (imágenes),  CSV (datos)
 
-% \begin{itemize}
-%     \item \textbf{\texttt{BTree.py}}: Define las clases \texttt{BTreeNode} y \texttt{BTree} con
-%           todos los métodos de búsqueda, inserción, actualización y eliminación.
-%     \item \textbf{\texttt{main.py}}: Programa principal que importa \texttt{BTree} y demuestra
-%           el uso de cada operación con salida en consola.
-% \end{itemize}
+\section{Arquitectura}
 
-% \section{BTree.py}
+El proyecto se divide en \textbf{6 archivos principales}:
 
-% \lstinputlisting[
-%     caption={Implementación del B-Tree (BTree.py)},
-%     label={lst:btree}
-% ]{../code/BTree.py}
+\begin{table}[H]
+    \centering
+    \caption{Archivos y responsabilidades del proyecto}
+    \label{tab:project_files}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Archivo} & \textbf{Responsabilidad} \\
+        \midrule
+        \texttt{main.py} & Punto de entrada. Configura UI, carga datos, instancia grafo \\
+        \texttt{graph.py} & Estructura de grafo + algoritmos (Dijkstra, A*) \\
+        \texttt{priority\_queue.py} & Cola de prioridad (binary min-heap) sin \texttt{heapq} \\
+        \texttt{ui.py} & Interfaz gráfica con tkinter + lógica de visualización \\
+        \texttt{map\_nodes.py} & Interfaz gráfica para mapear los nodos de los lugares en ek mapa \\
+        \texttt{map\_edges.py} & Interfaz gráfica para mapear las aristas que conectan a los nodos \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
-% \newpage
-% \section{main.py}
+\textbf{División de responsabilidades por clases:}
+\begin{itemize}
+    \item \texttt{UIConfig}: Configuración centralizada (colores, fuentes, escala, archivos).
+    \item \texttt{UIGps}: GUI y visualización interactiva.
+    \item \texttt{Graph}: Lógica de pathfinding con Dijkstra y A*.
+    \item \texttt{PriorityQueue}: Estructura de datos (heap binario) para ambos algoritmos.
+\end{itemize}
 
-% \lstinputlisting[
-%     caption={Programa principal de demostración (main.py)},
-%     label={lst:main}
-% ]{../code/main.py}
+\section{Métodos Principales}
+
+\subsection{UIGps (Interface Gráfica)}
+\begin{itemize}
+    \item \texttt{load\_data()}: Carga CSV de nodos y aristas desde archivos
+    \item \texttt{build\_ui()}: Construye panel de control + canvas con mapa.
+    \item \texttt{execute\_search()}: Ejecuta algoritmo, dibuja ruta, calcula distancia y tiempo
+    \item \texttt{scale\_coordinates()}: Aplica zoom a coordenadas de nodos.
+    \item \texttt{draw\_initial\_places()}: Dibuja puntos iniciales con labels
+    \item \texttt{\_on\_vehiculo\_changed()}: Actualiza velocidad máxima al cambiar vehículo.
+\end{itemize}
+
+\subsection{Graph (Pathfinding)}
+\begin{itemize}
+    \item \texttt{dijkstra(start, goal)}: Retorna \texttt{(path, costo)}.
+    \item \texttt{a\_star(start, goal, heuristic)}: Retorna \texttt{(path, costo)}.
+    \item \texttt{add\_node(), get\_node()}: CRUD de nodos.
+    \item \texttt{add\_edge(), delete\_edge()}: CRUD de aristas.
+\end{itemize}
+
+\subsection{PriorityQueue (Heap Binario)}
+\begin{itemize}
+    \item \texttt{push(item, priority)}: Inserta elemento con prioridad. $\mathcal{O}(\log n)$.
+    \item \texttt{pop()}: Extrae elemento con menor prioridad. $\mathcal{O}(\log n)$.
+    \item \texttt{peek()}: Consulta sin extraer. $\mathcal{O}(1)$.
+    \item \texttt{is\_empty(), size()}: Consultas de estado. $\mathcal{O}(1)$.
+\end{itemize}
+
+\section{Comparación: Dijkstra vs A*}
+
+\subsection{Dijkstra (Búsqueda de costo mínimo)}
+
+Dijkstra es determinista y siempre da el mismo resultado. No utiliza heurística, solo el costo real 
+acumulado. Explora nodos en orden de menor costo acumulado.
+
+\subsubsection*{Ventajas}
+\begin{itemize}
+    \item Garantiza encontrar la ruta óptima (más corta).
+    \item Determinista: resultado siempre igual para mismos entrada/grafo.
+    \item No requiere definir heurística.
+\end{itemize}
+
+\subsubsection*{Desventajas}
+\begin{itemize}
+    \item Explora muchos nodos innecesariamente (expande en todas direcciones).
+    \item No aprovecha información sobre la ubicación del objetivo.
+\end{itemize}
+
+\subsection{A* (Búsqueda informada con heurística)}
+
+A* no es determinista (puede explorar diferentes nodos según la heurística). Utiliza una función 
+de evaluación $f(n) = g(n) + h(n)$ donde:
+\begin{itemize}
+    \item $g(n)$: Costo real acumulado desde el inicio hasta el nodo $n$.
+    \item $h(n)$: Heurística que estima el costo desde $n$ hasta el objetivo.
+\end{itemize}
+
+\subsubsection*{Ventajas}
+\begin{itemize}
+    \item Más rápido que Dijkstra cuando la heurística es informativa.
+    \item Expande menos nodos (solo en dirección del objetivo).
+    \item Garantiza optimalidad si la heurística es admisible.
+\end{itemize}
+
+\subsubsection*{Desventajas}
+\begin{itemize}
+    \item Depende de la calidad de la heurística.
+    \item Si la heurística es débil, puede ser más lento que Dijkstra.
+\end{itemize}
+
+\subsection{Heurísticas Implementadas}
+
+El proyecto implementa \textbf{3 heurísticas} para A*:
+
+\subsubsection*{1. Euclideana (distancia en línea recta)}
+\begin{equation}
+    h = \sqrt{(x_{goal} - x_{actual})^2 + (y_{goal} - y_{actual})^2}
+\end{equation}
+\textbf{Características:} La más permisiva (da estimaciones bajas), funciona en mapas abiertos 
+sin obstáculos claros, es la más rápida computacionalmente.
+
+\subsubsection*{2. Manhattan (distancia de grid)}
+\begin{equation}
+    h = |x_{goal} - x_{actual}| + |y_{goal} - y_{actual}|
+\end{equation}
+\textbf{Características:} Más restrictiva (da estimaciones altas), mejor para grids ortogonales 
+(ciudades con calles), siempre admisible en grids rectangulares, expande menos nodos.
+
+\subsubsection*{3. Chebyshev (distancia 8-direccional)}
+\begin{equation}
+    h = \max(|x_{goal} - x_{actual}|, |y_{goal} - y_{actual}|)
+\end{equation}
+\textbf{Características:} Balance intermedio, asume movimiento en 8 direcciones (incluidas diagonales), 
+más realista para mapas con movimiento libre.
+
+\subsection{Ranking de restricción}
+
+De menos a más restrictiva (heurística más informativa):
+
+\begin{table}[H]
+    \centering
+    \caption{Comparación de heurísticas}
+    \label{tab:heuristics_comparison}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Heurística} & \textbf{Nodos} & \textbf{Velocidad} & \textbf{Mejor para} \\
+        \midrule
+        Euclidean & Muchos & Lenta & Espacios abiertos \\
+        Chebyshev & Pocos & Rápida & Balance general \\
+        Manhattan & Muy pocos & Muy rápida & Grids puros \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Estructura de Datos: Montículo (Heap) Binario}
+
+La cola de prioridad se implementa como un \textbf{heap binario} (árbol binario almacenado en un arreglo).
+Mantiene la propiedad: padre $\leq$ hijo, permitiendo extraer el mínimo en $\mathcal{O}(1)$ y mantener 
+la estructura en $\mathcal{O}(\log n)$.
+
+\subsubsection*{Operaciones}
+\begin{itemize}
+    \item \textbf{Push:} Agrega elemento al final, luego ``burbujea hacia arriba'' ($\mathcal{O}(\log n)$).
+    \item \textbf{Pop:} Extrae raíz, mueve último elemento a raíz, ``burbujea hacia abajo'' ($\mathcal{O}(\log n)$).
+    \item \textbf{Peek:} Retorna raíz sin extraer ($\mathcal{O}(1)$).
+\end{itemize}
+
+\subsubsection*{Índices en árbol binario (arreglo 0-indexado)}
+\begin{itemize}
+    \item Padre de índice $i$: $(i-1) / 2$
+    \item Hijo izquierdo: $2i + 1$
+    \item Hijo derecho: $2i + 2$
+\end{itemize}
+
+\section{Flujo de Ejecución}
+
+\begin{enumerate}
+    \item \texttt{main.py}: Configura \texttt{UIConfig}, instancia \texttt{UIGps}.
+    \item \texttt{UIGps.load\_data()}: Lee \texttt{nodes.csv} y \texttt{edges.csv}.
+    \item Construye objeto \texttt{Graph} con aristas bidireccionales.
+    \item \texttt{UIGps.build\_ui()}: Crea widgets (comboboxes, botón, canvas).
+    \item \texttt{UIGps.draw\_initial\_places()}: Dibuja puntos iniciales.
+    \item \texttt{root.mainloop()}: Espera interacción del usuario.
+    \item Usuario selecciona origen/destino/algoritmo → \texttt{execute\_search()}.
+    \item Ejecuta \texttt{graph.dijkstra()} o \texttt{graph.a\_star()}.
+    \item Dibuja ruta, calcula distancia y tiempo de viaje.
+\end{enumerate}
+
+% Placeholders para imágenes
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../../tareas/img/ui.png}
+    \caption{Interfaz gráfica de la aplicación GPS con panel de control y mapa.}
+    \label{fig:ui_interface}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../../tareas/img/ruta.png}
+    \caption{Ejemplo de ruta calculada usando A* con heurística Manhattan.}
+    \label{fig:route_example}
+\end{figure}
+
+\section{Mapeo de Nodos y Aristas}
+
+Se utilizó los scripts map\_nodes.py y map\_edges.py para guardar en archivos csv las coordenadas de cada nodo y sus distancias. Algunos nodos poseen el atributo de sí es lugar (por ejemplo, la tienda de zapatos) pero No si solo es una esquina, debido a que ese nodo no nos interesa como destino, solo lo usamos para pasar sobre el y llegar a nuestro objetivo respetando las calles, esquinas, puentes..
+% \subsection{Mapeo de Nodos y Aristas}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../../tareas/img/mapeo.png}
+    \caption{Ejemplo de mapeo de aristas con el programa map\_edges.py, en este caso, es solo demostrativo, en realidad, no está así conectados los nodos 7 y 24}
+    \label{fig:map_example}
+\end{figure}
+
+\newpage
+\subsection{Formato CSV}
+
+\textbf{nodes.csv:} Contiene ubicaciones y puntos de ruta.
+\begin{verbatim}
+id,x,y,tipo,nombre
+node_0,512,380,punto,Punto 0
+node_53,630,450,lugar,Cluckin Bell Norden
+\end{verbatim}
+
+\textbf{edges.csv:} Define conexiones entre nodos con pesos (distancia euclidiana en píxeles).
+\begin{verbatim}
+node_origen,node_destino,peso
+node_0,node_1,15.32
+node_1,node_2,12.45
+\end{verbatim}
+
+
+\subsection{Tipos de nodos}
+
+\begin{table}[H]
+    \centering
+    \caption{Tipos de nodos en el grafo}
+    \label{tab:node_types}
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Tipo} & \textbf{Propósito} & \textbf{Visualización} \\
+        \midrule
+        \texttt{lugar} & Ubicaciones nombradas (destinos) & Círculo azul + label \\
+        \texttt{punto} & Intersecciones/intermedios & No se dibuja (solo en rutas) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Sistema de Velocidades y Vehículos}
+
+El proyecto incluye 4 vehículos con límites de velocidad:
+
+\begin{table}[H]
+    \centering
+    \caption{Vehículos disponibles y velocidades máximas}
+    \label{tab:vehicles}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Vehículo} & \textbf{Velocidad máxima (km/h)} \\
+        \midrule
+        A pie & 5 \\
+        Bicicleta & 20 \\
+        Auto & 80 \\
+        Pegassi Tezeract & 200 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+El usuario puede seleccionar el vehículo y ajustar la velocidad (1 hasta la máxima del vehículo). 
+El tiempo de viaje se calcula como: $\text{tiempo} = \frac{\text{distancia}~(km)}{\text{velocidad}~(km/h)}$
 
 \newpage
 

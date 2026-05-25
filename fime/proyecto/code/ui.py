@@ -19,19 +19,17 @@ import os
 class UIConfig:
     """Objeto de configuracion para la interfaz GPS."""
     
-    def __init__(self: 'UIConfig') -> None:
+    def __init__(self) -> None:
         """Inicializa la configuracion con valores por defecto."""
-        # Dimensiones de ventana
+
         self.width = 1280
         self.height = 720
         self.use_custom_size = False
         
-        # Archivos
         self.map_file = "map.jpg"
         self.nodes_file = "nodes.csv"
         self.edges_file = "edges.csv"
         
-        # Colores
         self.bg_dark = "#2c3e50"
         self.bg_light = "#ecf0f1"
         self.text_white = "white"
@@ -42,93 +40,115 @@ class UIConfig:
         self.accent_yellow = "#f1c40f"
         self.accent_lime = "#39FF14"
         
-        # Elementos de interfaz
+        # elementos de interfaz
         self.panel_width = 280
         self.button_font = ("Arial", 11, "bold")
         self.label_font = ("Arial", 12, "bold")
         self.title_font = ("Arial", 14, "bold")
         
-        # Mapa
+        # para el mapa
         self.zoom_level = 1.0
-        self.metros_por_pixel = 4.028
+        self.metros_px = 4.028
         
-        # Estilos de puntos
+        # puntos
         self.point_radius = 5
         self.point_radius_highlight = 8
         self.line_width = 4
         
-    def set_window_size(self: 'UIConfig', width: int, height: int) -> None:
-        """Establece las dimensiones de la ventana."""
+    def set_window_size(self, width: int, height: int) -> None:
+        """Establece las dimensiones de la ventana"""
         self.width = width
         self.height = height
         self.use_custom_size = True
         
-    def set_files(self: 'UIConfig', map_file: str, nodes_file: str, edges_file: str) -> None:
-        """Establece las rutas de archivos CSV y mapa."""
+    def set_files(self, map_file: str, nodes_file: str, edges_file: str) -> None:
+        """Establece las rutas de archivos CSV y mapa"""
         self.map_file = map_file
         self.nodes_file = nodes_file
         self.edges_file = edges_file
         
-    def set_colors(self: 'UIConfig', **kwargs) -> None:
-        """Personaliza los colores. Uso: set_colors(bg_dark='#fff', accent_green='#0f0', ...)"""
+    def set_colors(self, **kwargs) -> None:
+        """Personalizar los colores"""
         for key, value in kwargs.items():
             if hasattr(self, key):
                 setattr(self, key, value)
     
-    def set_zoom(self: 'UIConfig', zoom_level: float) -> None:
-        """Establece el nivel de zoom (1.0 = normal)."""
+    def set_zoom(self, zoom_level: float) -> None:
+        """Establece el nivel de zoom (1.0 = normal)"""
         self.zoom_level = max(0.1, zoom_level)
         
-    def set_scale(self: 'UIConfig', metros_por_pixel: float) -> None:
-        """Establece la escala en metros por pixel. También ajusta el zoom visual."""
+    def set_scale(self, metros_px: float) -> None:
+        """Establece la "escala" en metros por pixel. También ajusta el zoom visual."""
         default_scale = 4.028
-        self.metros_por_pixel = metros_por_pixel
-        self.zoom_level = default_scale / metros_por_pixel
+        self.metros_px = metros_px
+        self.zoom_level = default_scale / metros_px
 
 
 class UIGps:
     """Interfaz grafica de navegacion GPS configurable."""
     
-    def __init__(self: 'UIGps', root, config: UIConfig = None, graph=None) -> None:
-        """Inicializa la interfaz GPS."""
-        self.root = root
-        self.config = config if config is not None else UIConfig()
-        self.graph = graph
+    # km/h
+    VELOCIDADES_MAXIMAS = {
+        "A pie": 5,              
+        "Bicicleta": 20,         
+        "Auto": 80,              
+        "Pegassi Tezeract": 200,
+    }
+    
+    def __init__(self, root, config: UIConfig = None, graph=None) -> None:
+        self.root = root  # Ventana principal tkinter
+        self.config = config if config is not None else UIConfig()  # Configuracion de UI
+        self.graph = graph  # Objeto grafo para pathfinding
         
-        self.root.title("GPS Los Santos - Algoritmos de Grafos")
+        self.root.title("GPS Los Santos - Leonardo Daniel Aviña Neri")
         self.root.geometry(f"{self.config.width}x{self.config.height}")
         
-        # Estructuras de datos
-        self.coordenadas = {}
+        self.coordenadas = {}  # escaladas
         self.coordenadas_original = {}
-        self.grafo = {}
+        self.grafo = {}  # Adjacency list del grafo
         self.lugares_nombres = []
-        self.nombre_a_id = {}
-        self.nodes_info = {}
+        self.nombre_a_id = {}  # mapeo nombre -> id nodo
+        self.nodes_info = {}  # (tipo, nombre)
         
         # Componentes UI
-        self.canvas = None
+        self.canvas = None  
         self.img_mapa = None
-        self.combo_inicio = None
-        self.combo_meta = None
-        self.combo_alg = None
+
+        # Combobox
+        self.combo_inicio = None  # A
+        self.combo_meta = None  # B
+        self.combo_alg = None  # sel. algoritmo
+        self.combo_vehiculo = None  # sel. vehiculo
+        self.spin_velocidad = None
+        self.lbl_velocidad_maxima = None
         self.lbl_distancia = None
         self.btn_trazar = None
         
-        # Estado del canvas
+        # estado del canvas
         self.elementos_dibujados = []
     
-    def set_graph(self: 'UIGps', graph) -> None:
-        """Establece el objeto grafo para busqueda de rutas."""
+    def set_graph(self, graph) -> None:
+        """Establecer el objeto grafo para busqueda de rutas"""
         self.graph = graph
     
-    def scale_coordinates(self: 'UIGps') -> None:
-        """Escala todas las coordenadas según el nivel de zoom."""
+    def _on_vehiculo_changed(self, event=None) -> None:
+        """Actualizar velocidad maxima cuando cambia el vehiculo."""
+        vehiculo = self.combo_vehiculo.get()
+        velocidad_max = self.VELOCIDADES_MAXIMAS.get(vehiculo, 5)
+        
+        self.spin_velocidad.config(to=velocidad_max)
+        self.spin_velocidad.delete(0, tk.END)
+        self.spin_velocidad.insert(0, str(velocidad_max))
+        
+        self.lbl_velocidad_maxima.config(text=f"Max: {velocidad_max} km/h")
+    
+    def scale_coordinates(self) -> None:
+        """Escalar todas las coordenadas según el nivel de zoom"""
         for node_id, (x, y) in self.coordenadas_original.items():
             self.coordenadas[node_id] = (int(x * self.config.zoom_level), int(y * self.config.zoom_level))
     
-    def load_data(self: 'UIGps') -> None:
-        """Carga nodos y aristas desde archivos CSV."""
+    def load_data(self) -> None:
+        """Carga nodos y aristas desde archivos CSV"""
         base_dir = os.path.dirname(os.path.abspath(self.config.nodes_file))
         if not os.path.isabs(self.config.nodes_file):
             base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -151,11 +171,12 @@ class UIGps:
                     self.coordenadas[node_id] = (x, y)
                     self.nodes_info[node_id] = {'tipo': tipo, 'nombre': nombre}
                     
+                    # para mostrar los nombres en la ui
                     if tipo == 'lugar':
                         self.lugares_nombres.append(nombre)
                         self.nombre_a_id[nombre] = node_id
             
-            # Cargar aristas
+            # cargar aristas
             edges_path = self.config.edges_file
             if not os.path.isabs(edges_path):
                 edges_path = os.path.join(base_dir, edges_path)
@@ -176,12 +197,12 @@ class UIGps:
                     self.grafo[n2][n1] = peso
                     
         except FileNotFoundError as e:
-            messagebox.showerror("Error", f"No se encontro un archivo: {e}")
+            messagebox.showerror("ERROR", f"No se encontro un archivo: {e}")
             self.root.destroy()
     
-    def build_ui(self: 'UIGps') -> None:
-        """Construye la interfaz de usuario."""
-        # Panel izquierdo (controles)
+    def build_ui(self) -> None:
+        """construye la UI"""
+        # Panel izquierdo para controles
         panel = tk.Frame(self.root, width=self.config.panel_width, bg=self.config.bg_dark)
         panel.pack(side=tk.LEFT, fill=tk.Y)
         
@@ -190,7 +211,7 @@ class UIGps:
             bg=self.config.bg_dark, font=self.config.title_font
         ).pack(pady=20)
         
-        # Punto de partida
+        # punto de partida
         tk.Label(
             panel, text="Punto de Partida (A):", fg=self.config.text_white,
             bg=self.config.bg_dark
@@ -200,7 +221,7 @@ class UIGps:
         )
         self.combo_inicio.pack(padx=10)
         
-        # Punto de llegada
+        # punto de llegada
         tk.Label(
             panel, text="Punto de Llegada (B):", fg=self.config.text_white,
             bg=self.config.bg_dark
@@ -210,7 +231,7 @@ class UIGps:
         )
         self.combo_meta.pack(padx=10)
         
-        # Seleccion de algoritmo
+        # seleccion de algoritmo
         tk.Label(
             panel, text="Algoritmo:", fg=self.config.text_white,
             bg=self.config.bg_dark
@@ -222,7 +243,45 @@ class UIGps:
         self.combo_alg.current(1)
         self.combo_alg.pack(padx=10)
         
-        # Boton trazar ruta
+        # selector de vehiculo
+        tk.Label(
+            panel, text="Vehículo:", fg=self.config.text_white,
+            bg=self.config.bg_dark
+        ).pack(pady=15)
+        self.combo_vehiculo = ttk.Combobox(
+            panel, values=list(self.VELOCIDADES_MAXIMAS.keys()),
+            state="readonly", width=25
+        )
+        self.combo_vehiculo.current(0)
+        self.combo_vehiculo.pack(padx=10)
+        self.combo_vehiculo.bind("<<ComboboxSelected>>", self._on_vehiculo_changed)
+        
+        # selector de velocidad
+        tk.Label(
+            panel, text="Velocidad (km/h):", fg=self.config.text_white,
+            bg=self.config.bg_dark
+        ).pack(pady=10)
+        
+        frame_velocidad = tk.Frame(panel, bg=self.config.bg_dark)
+        frame_velocidad.pack(padx=10, fill=tk.X)
+        
+        self.spin_velocidad = tk.Spinbox(
+            frame_velocidad, from_=1, to=200, width=10,
+            bg=self.config.bg_dark, fg=self.config.text_white,
+            font=("Arial", 10)
+        )
+        self.spin_velocidad.pack(side=tk.LEFT, padx=5)
+        self.spin_velocidad.delete(0, tk.END)
+        self.spin_velocidad.insert(0, "5")
+        
+        self.lbl_velocidad_maxima = tk.Label(
+            frame_velocidad, text="Max: 5 km/h", 
+            fg=self.config.accent_lime,
+            bg=self.config.bg_dark, font=("Arial", 9)
+        )
+        self.lbl_velocidad_maxima.pack(side=tk.LEFT, padx=10)
+        
+        # boton trazar ruta
         self.btn_trazar = tk.Button(
             panel, text="Trazar Ruta", command=self.execute_search,
             bg=self.config.accent_green, fg=self.config.text_white,
@@ -230,18 +289,18 @@ class UIGps:
         )
         self.btn_trazar.pack(pady=30, fill=tk.X, padx=20)
         
-        # Etiqueta de distancia
+        # poner la distancia
         self.lbl_distancia = tk.Label(
             panel, text="Distancia: --", fg=self.config.accent_yellow,
             bg=self.config.bg_dark, font=self.config.label_font
         )
         self.lbl_distancia.pack(pady=10)
         
-        # Panel derecho (mapa)
+        # panel derecho (mapa)
         self.canvas = tk.Canvas(self.root, bg="black", highlightthickness=0)
         self.canvas.pack(side=tk.RIGHT, expand=True, fill=tk.BOTH)
         
-        # Cargar imagen del mapa
+        # poner imagen del mapa
         try:
             map_path = self.config.map_file
             if not os.path.isabs(map_path):
@@ -250,7 +309,7 @@ class UIGps:
                 
             img_pil = Image.open(map_path)
             
-            # Aplicar zoom
+            # aplicar zoom
             if self.config.zoom_level != 1.0:
                 new_width = int(img_pil.width * self.config.zoom_level)
                 new_height = int(img_pil.height * self.config.zoom_level)
@@ -264,12 +323,12 @@ class UIGps:
             else:
                 self.root.geometry(f"{self.config.width}x{self.config.height}")
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo cargar la imagen: {e}")
+            messagebox.showerror("ERROR", f"No se pudo cargar la imagen: {e}")
         
         self.scale_coordinates()
         self.draw_initial_places()
     
-    def draw_initial_places(self: 'UIGps') -> None:
+    def draw_initial_places(self) -> None:
         """Dibuja todos los puntos de ubicacion inicial en el mapa con sus nombres."""
         for node_id, coords in self.coordenadas.items():
             if self.nodes_info[node_id]['tipo'] == 'lugar':
@@ -306,7 +365,7 @@ class UIGps:
                     font=("Arial", 10, "bold")
                 )
     
-    def execute_search(self: 'UIGps') -> None:
+    def execute_search(self) -> None:
         """Ejecuta el algoritmo de busqueda de rutas."""
         nombre_inicio = self.combo_inicio.get()
         nombre_meta = self.combo_meta.get()
@@ -330,7 +389,7 @@ class UIGps:
         
         # Ejecutar algoritmo
         if self.graph is None:
-            messagebox.showerror("Error", "No graph object set.")
+            messagebox.showerror("ERROR", "Grafo indefinido")
             return
         
         # Parsear eleccion de algoritmo
@@ -346,7 +405,7 @@ class UIGps:
             path_optima, costo = self.graph.dijkstra(inicio_id, meta_id)
         
         if not path_optima:
-            messagebox.showerror("Error", "No se encontro un camino entre estos puntos.")
+            messagebox.showerror("ERROR", "No se encontro un camino entre estos puntos.")
             print("No se encontro ruta entre los puntos seleccionados")
             return
         
@@ -385,12 +444,47 @@ class UIGps:
         )
         self.elementos_dibujados.extend([p_inicio, p_meta])
         
-        # Actualizar etiqueta de distancia
-        distancia_metros = costo * self.config.metros_por_pixel
+        # Calcular distancia y tiempo de llegada
+        distancia_metros = costo * self.config.metros_px
+        distancia_km = distancia_metros / 1000
         
-        if distancia_metros >= 1000:
-            self.lbl_distancia.config(text=f"Distancia: {distancia_metros/1000:.2f} km")
+        vehiculo_seleccionado = self.combo_vehiculo.get()
+        velocidad_maxima = self.VELOCIDADES_MAXIMAS.get(vehiculo_seleccionado, 5)
+        
+        try:
+            velocidad_usuario = float(self.spin_velocidad.get())
+        except ValueError:
+            velocidad_usuario = velocidad_maxima
+        
+        # Validar que no supere la velocidad máxima
+        if velocidad_usuario > velocidad_maxima:
+            messagebox.showwarning("Límite de velocidad", 
+                f"Velocidad máxima para {vehiculo_seleccionado}: {velocidad_maxima} km/h")
+            velocidad_usuario = velocidad_maxima
+            self.spin_velocidad.delete(0, tk.END)
+            self.spin_velocidad.insert(0, str(velocidad_maxima))
+        
+        if velocidad_usuario <= 0:
+            velocidad_usuario = 1
+        
+        tiempo_horas = distancia_km / velocidad_usuario
+        tiempo_minutos = int(tiempo_horas * 60)
+        tiempo_segundos = int((tiempo_horas * 3600) % 60)
+        
+        # formato de tiempo
+        if tiempo_minutos > 60:
+            horas = tiempo_minutos // 60
+            minutos = tiempo_minutos % 60
+            tiempo_str = f"{horas}h {minutos}m"
         else:
-            self.lbl_distancia.config(text=f"Distancia: {int(distancia_metros)} m")
+            tiempo_str = f"{tiempo_minutos}m {tiempo_segundos}s"
+        
+        # Actualizar etiqueta de distancia y tiempo
+        if distancia_metros >= 1000:
+            distancia_str = f"{distancia_km:.2f} km"
+        else:
+            distancia_str = f"{int(distancia_metros)} m"
+        
+        self.lbl_distancia.config(text=f"Distancia: {distancia_str}\nTiempo ( a {velocidad_usuario:.0f} km/h): {tiempo_str}")
         
         print(f"Ruta encontrada: {path_optima}, Costo: {costo}")

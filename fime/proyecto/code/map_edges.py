@@ -5,8 +5,8 @@ MAJOR: LIDIA
 Universidad de Guanajuato - Campus Irapuato-Salamanca
 Email: ld.avinaneri@ugto.mx
 
-Herramienta interactiva para crear aristas en el mapa.
-Haz clic para seleccionar dos nodos y crea conexiones entre ellos.
+Herramienta para crear aristas en el mapa
+Haz clic para seleccionar dos nodos y crea conexiones entre ellos
 """
 import cv2
 import csv
@@ -34,7 +34,7 @@ edges_saved = []
 nodes_selected = []
 
 def getCloserNode(x: int, y: int) -> str:
-    """Busca el nodo mas cercano al clic dentro de un radio de tolerancia."""
+    """Busca el nodo mas cercano al clic dentro de un radio de tolerancia"""
     radio_tolerancia = 15  # pixeles de margen
     for id_nodo, (nx, ny) in nodos_dict.items():
         distancia = math.sqrt((x - nx)**2 + (y - ny)**2)
@@ -43,38 +43,38 @@ def getCloserNode(x: int, y: int) -> str:
     return None
 
 
-def clic_edges(event, x: int, y: int):
+def clic_edges(event, x: int, y: int, flags, param):
     """Maneja los clics del raton para crear aristas entre nodos."""
     global nodes_selected, imagen
     
-    if event == cv2.EVENT_LBUTTONDOWN:
+    if event == cv2.EVENT_LBUTTONDOWN:  # cv2.setMouseCallback pasa (event, x, y) automaticamente
         nodo_id = getCloserNode(x, y)
         
         if nodo_id:
             nodes_selected.append(nodo_id)
             print(f"Seleccionado: {nodo_id}")
             
-            # Resaltar temporalmente el nodo seleccionado
+            # resaltar temporalmente el nodo seleccionado
             coord = nodos_dict[nodo_id]
-            cv2.circle(imagen, coord, 6, (0, 255, 255), -1)  # Amarillo
+            cv2.circle(imagen, coord, 6, (0, 255, 255), -1)  # amarillo es (0,255,255) en BGR, no RGB
             cv2.imshow("Conector de Calles", imagen)
             
-            # Si ya se seleccionaron 2 nodos, crear la conexion
+            # si ya se seleccionaron 2 nodos, crear la conexion
             if len(nodes_selected) == 2:
                 nodo_origen = nodes_selected[0]
                 nodo_destino = nodes_selected[1]
                 
-                # Evitar conectar un nodo consigo mismo
+                # evitar conectar consigo mismo
                 if nodo_origen != nodo_destino:
                     coord_origen = nodos_dict[nodo_origen]
                     coord_destino = nodos_dict[nodo_destino]
                     
-                    # Calcular el peso (distancia euclidiana)
+                    # peso como distancia euclidiana en pixeles. cv2 usa (x,y) de pixel
                     peso = round(math.sqrt((coord_origen[0] - coord_destino[0])**2 + (coord_origen[1] - coord_destino[1])**2), 2)
                     
                     edges_saved.append([nodo_origen, nodo_destino, peso])
                     
-                    # Dibujar linea verde definitiva
+                    # cv2.line(imagen, pt1, pt2, color_BGR, grosor). dibuja directamente en imagen
                     cv2.line(imagen, coord_origen, coord_destino, (0, 255, 0), 2)
                     print(f"Conectado: {nodo_origen} <--> {nodo_destino} | Distancia: {peso}")
                 
@@ -92,8 +92,8 @@ if imagen is None:
     exit()
 
 for id_nodo, (nx, ny) in nodos_dict.items():
-    cv2.circle(imagen, (nx, ny), 4, (0, 0, 255), -1)
-    # Dibujar solo el numero para no saturar la pantalla
+    cv2.circle(imagen, (nx, ny), 4, (0, 0, 255), -1)  # dibujar todos nodos en rojo (0,0,255)
+    # dibujar solo numero para no saturar pantalla
     numero = id_nodo.split("_")[1] 
     cv2.putText(imagen, numero, (nx+5, ny-5), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1)
 
@@ -104,7 +104,7 @@ print("1. clic en un nodo de origen y luego en el nodo de destino")
 print("3. presionar 'q' en el teclado para GUARDAR y SALIR")
 
 while True:
-    if cv2.waitKey(1) & 0xFF == ord('q'):
+    if cv2.waitKey(1) & 0xFF == ord('q'):  # cv2.waitKey retorna codigo ASCII (-1 si ninguna tecla)
         break
 
 with open(EDGES_FILE, mode='w', newline='', encoding='utf-8') as file:
