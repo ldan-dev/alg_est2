@@ -5,7 +5,8 @@ MAJOR: LIDIA
 Universidad de Guanajuato - Campus Irapuato-Salamanca
 Email: ld.avinaneri@ugto.mx
 
-DESCRIPTION: Graph implementation with integrated heuristics for A* and Dijkstra
+Grafo con lista de adyacencia y busqueda de rutas con Dijkstra y A*.
+Incluye 3 heuristicas integradas para A*.
 """
 
 import math
@@ -13,83 +14,46 @@ from priority_queue import PriorityQueue
 
 
 class Graph:
-    """
-    Graph implementation with adjacency list.
-    
-    Features:
-    - Nodes are arbitrary hashable values
-    - Optional per-node data storage (e.g., coordinates)
-    - Multiple heuristics for pathfinding algorithms
-    - Support for directed and undirected graphs
-    
-    Heuristics available:
-    - "euclidean": Euclidean distance (for 2D coordinates)
-    - "manhattan": Manhattan distance (for 2D grid-based coords)
-    - "chebyshev": Chebyshev distance (max of coordinate differences)
-    """
+    """Grafo con soporte para nodos, aristas y busqueda de rutas."""
 
-    def __init__(self, directed: bool = False):
-        """
-        Initialize graph.
-        
-        Args:
-            directed: If True, edges are directional. Default: False (undirected)
-        """
+    def __init__(self: 'Graph', directed: bool = False) -> None:
+        """Inicializa el grafo. Si directed=True, las aristas son direccionales."""
         self.adj = {}
         self.nodes = {}
         self.directed = directed
-
-    # ==================== NODE CRUD ====================
     
-    def add_node(self, node, data=None):
-        """
-        Add a node to the graph.
-        
-        Args:
-            node: Node identifier (must be hashable)
-            data: Optional node data (typically coordinates like (x, y))
-        """
+    def add_node(self: 'Graph', node, data=None) -> None:
+        """Agrega un nodo al grafo. Opcionalmente guarda datos como coordenadas."""
         if node not in self.adj:
             self.adj[node] = {}
         if data is not None:
             self.nodes[node] = data
 
-    def get_node(self, node):
-        """Get node data. Returns None if not present."""
+    def get_node(self: 'Graph', node):
+        """Retorna los datos del nodo, o None si no existe."""
         return self.nodes.get(node)
 
-    def update_node(self, node, data):
-        """Update node data. Raises KeyError if node doesn't exist."""
+    def update_node(self: 'Graph', node, data) -> None:
+        """Actualiza los datos de un nodo existente."""
         if node not in self.adj:
-            raise KeyError(f"Node {node} does not exist")
+            raise KeyError(f"Nodo {node} no existe")
         self.nodes[node] = data
 
-    def delete_node(self, node):
-        """Remove node and all its incident edges."""
+    def delete_node(self: 'Graph', node: str) -> None:
+        """Elimina un nodo y todas sus aristas."""
         if node not in self.adj:
-            raise KeyError(f"Node {node} does not exist")
-        # Remove outgoing edges
+            raise KeyError(f"Nodo {node} no existe")
+        # Eliminar aristas salientes
         self.adj.pop(node)
-        # Remove incoming edges
+        # Eliminar aristas entrantes
         for u in list(self.adj.keys()):
             if node in self.adj[u]:
                 self.adj[u].pop(node)
-        # Remove node data
+        # Eliminar datos del nodo
         self.nodes.pop(node, None)
-
-    # ==================== EDGE CRUD ====================
     
-    def add_edge(self, u, v, weight: float = 1.0, bidirectional: bool = None):
-        """
-        Add edge between nodes.
-        
-        Args:
-            u: Source node
-            v: Destination node
-            weight: Edge weight (default: 1.0)
-            bidirectional: If True, add reverse edge too.
-                          If None, uses graph's directed setting.
-        """
+    def add_edge(self: 'Graph', u: str, v: str, weight: float = 1.0, bidirectional: bool = None) -> None:
+        """Agrega una arista entre dos nodos con peso."""
         if u not in self.adj:
             self.add_node(u)
         if v not in self.adj:
@@ -103,26 +67,19 @@ class Graph:
         if bidirectional:
             self.adj[v][u] = float(weight)
 
-    def get_edge(self, u, v):
-        """Get edge weight. Returns None if edge doesn't exist."""
+    def get_edge(self: 'Graph', u: str, v: str) -> float:
+        """Retorna el peso de una arista, o None si no existe."""
         if u in self.adj and v in self.adj[u]:
             return self.adj[u][v]
         return None
 
-    def delete_edge(self, u, v):
-        """Remove edge u->v."""
+    def delete_edge(self: 'Graph', u: str, v: str) -> None:
+        """Elimina una arista."""
         if u in self.adj and v in self.adj[u]:
             self.adj[u].pop(v)
-
-    # ==================== HEURISTICS ====================
     
-    def _heuristic_euclidean(self, u, v):
-        """
-        Euclidean distance heuristic for 2D space.
-        Suitable for any 2D environment.
-        
-        Formula: sqrt((x1-x2)^2 + (y1-y2)^2)
-        """
+    def _heuristic_euclidean(self: 'Graph', u: str, v: str) -> float:
+        """Distancia euclidiana entre dos puntos en 2D."""
         a = self.nodes.get(u)
         b = self.nodes.get(v)
         
@@ -133,13 +90,8 @@ class Graph:
         
         return math.sqrt((a[0] - b[0])**2 + (a[1] - b[1])**2)
     
-    def _heuristic_manhattan(self, u, v):
-        """
-        Manhattan distance heuristic for grid-based movement.
-        Suitable for grid worlds where you can only move horizontally/vertically.
-        
-        Formula: |x1-x2| + |y1-y2|
-        """
+    def _heuristic_manhattan(self: 'Graph', u: str, v: str) -> float:
+        """Distancia de Manhattan. Ideal para grillas."""
         a = self.nodes.get(u)
         b = self.nodes.get(v)
         
@@ -150,13 +102,8 @@ class Graph:
         
         return abs(a[0] - b[0]) + abs(a[1] - b[1])
     
-    def _heuristic_chebyshev(self, u, v):
-        """
-        Chebyshev distance heuristic for diagonal movement.
-        Suitable for 8-directional movement (like chess king moves).
-        
-        Formula: max(|x1-x2|, |y1-y2|)
-        """
+    def _heuristic_chebyshev(self: 'Graph', u: str, v: str) -> float:
+        """Distancia de Chebyshev. Ideal para movimiento 8-direccional."""
         a = self.nodes.get(u)
         b = self.nodes.get(v)
         
@@ -167,20 +114,8 @@ class Graph:
         
         return max(abs(a[0] - b[0]), abs(a[1] - b[1]))
     
-    def _get_heuristic_function(self, heuristic_type):
-        """
-        Get heuristic function by type name.
-        
-        Args:
-            heuristic_type: String name or callable
-                - "euclidean": Euclidean distance (default, best for real maps)
-                - "manhattan": Manhattan distance (grid-based)
-                - "chebyshev": Chebyshev distance (8-directional)
-                - callable: Custom function(u, v) -> float
-        
-        Returns:
-            Callable heuristic function
-        """
+    def _get_heuristic_function(self: 'Graph', heuristic_type):
+        """Retorna la funcion heuristica solicitada."""
         if callable(heuristic_type):
             return heuristic_type
         
@@ -193,22 +128,11 @@ class Graph:
         if heuristic_type in heuristic_map:
             return heuristic_map[heuristic_type]
         
-        # Default to Euclidean if unknown
+        # Por defecto: euclidean
         return self._heuristic_euclidean
-
-    # ==================== PATHFINDING ====================
     
-    def dijkstra(self, start, goal):
-        """
-        Dijkstra's algorithm for shortest path.
-        
-        Args:
-            start: Starting node
-            goal: Goal node
-        
-        Returns:
-            Tuple (path_list, total_cost) or ([], inf) if no path exists
-        """
+    def dijkstra(self: 'Graph', start: str, goal: str) -> tuple:
+        """Busca la ruta mas corta entre dos nodos usando Dijkstra."""
         if start not in self.adj or goal not in self.adj:
             return [], float('inf')
         
@@ -242,7 +166,7 @@ class Graph:
         if goal not in dist:
             return [], float('inf')
         
-        # Reconstruct path
+        # Reconstruir ruta
         path = [goal]
         cur = goal
         while cur != start:
@@ -252,19 +176,8 @@ class Graph:
         
         return path, dist[goal]
 
-    def a_star(self, start, goal, heuristic="euclidean"):
-        """
-        A* pathfinding algorithm.
-        
-        Args:
-            start: Starting node
-            goal: Goal node
-            heuristic: Heuristic type ("euclidean", "manhattan", "chebyshev")
-                      or custom callable function(u, v) -> float
-        
-        Returns:
-            Tuple (path_list, total_cost) or ([], inf) if no path exists
-        """
+    def a_star(self: 'Graph', start: str, goal: str, heuristic: str = "euclidean") -> tuple:
+        """Busca la ruta usando A* con una heuristica especificada."""
         if start not in self.adj or goal not in self.adj:
             return [], float('inf')
         
@@ -281,7 +194,7 @@ class Graph:
             actual = pq.pop()
             
             if actual == goal:
-                # Reconstruct path
+                # Reconstruir ruta
                 path = [goal]
                 cur = goal
                 while cur != start:
@@ -309,17 +222,15 @@ class Graph:
                     pq.push(v, f)
         
         return [], float('inf')
-
-    # ==================== UTILITIES ====================
     
-    def __str__(self):
-        """String representation of graph."""
-        parts = [f"Directed={self.directed}"]
+    def __str__(self: 'Graph') -> str:
+        """Representacion en texto del grafo."""
+        parts = [f"Dirigido={self.directed}"]
         for u in sorted(self.adj.keys()):
             parts.append(f"{u} -> {self.adj[u]}")
         return "\n".join(parts)
 
-    def __repr__(self):
-        """Representation of graph."""
-        return f"Graph(directed={self.directed}, nodes={len(self.adj)}, edges={sum(len(neighbors) for neighbors in self.adj.values()) // (1 if self.directed else 2)})"
+    def __repr__(self: 'Graph') -> str:
+        """Representacion compacta del grafo."""
+        return f"Graph(dirigido={self.directed}, nodos={len(self.adj)}, aristas={sum(len(neighbors) for neighbors in self.adj.values()) // (1 if self.directed else 2)})"
 

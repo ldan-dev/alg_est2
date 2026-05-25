@@ -1,12 +1,12 @@
 """
 LEONARDO DANIEL AVIÑA NERI
-Fecha: 07/05/2026  (dd/mm/aaaa)
+Fecha: 07/05/2026 (dd/mm/aaaa)
 MAJOR: LIDIA
 Universidad de Guanajuato - Campus Irapuato-Salamanca
 Email: ld.avinaneri@ugto.mx
-UDA: 
-DESCRIPTION: 
 
+Herramienta interactiva para crear aristas en el mapa.
+Haz clic para seleccionar dos nodos y crea conexiones entre ellos.
 """
 import cv2
 import csv
@@ -27,15 +27,15 @@ try:
 
             nodos_dict[row['id']] = (int(row['x']), int(row['y']))
 except FileNotFoundError:
-    print(f"ERROR: No se encontró '{NODES_FILE}'")
+    print(f"ERROR: No se encontro '{NODES_FILE}'")
     exit()
 
 edges_saved = []
 nodes_selected = []
 
-def getCloserNode(x, y):
-    """Busca el nodo más cercano al clic del usuario dentro de un radio"""
-    radio_tolerancia = 15 # px de margen de error al hacer clic
+def getCloserNode(x: int, y: int) -> str:
+    """Busca el nodo mas cercano al clic dentro de un radio de tolerancia."""
+    radio_tolerancia = 15  # pixeles de margen
     for id_nodo, (nx, ny) in nodos_dict.items():
         distancia = math.sqrt((x - nx)**2 + (y - ny)**2)
         if distancia < radio_tolerancia:
@@ -43,7 +43,8 @@ def getCloserNode(x, y):
     return None
 
 
-def clic_edges(event, x, y):
+def clic_edges(event, x: int, y: int):
+    """Maneja los clics del raton para crear aristas entre nodos."""
     global nodes_selected, imagen
     
     if event == cv2.EVENT_LBUTTONDOWN:
@@ -53,35 +54,35 @@ def clic_edges(event, x, y):
             nodes_selected.append(nodo_id)
             print(f"Seleccionado: {nodo_id}")
             
-            # resaltar el nodo seleccionado temporalmente
+            # Resaltar temporalmente el nodo seleccionado
             coord = nodos_dict[nodo_id]
-            cv2.circle(imagen, coord, 6, (0, 255, 255), -1) # zmarillo
+            cv2.circle(imagen, coord, 6, (0, 255, 255), -1)  # Amarillo
             cv2.imshow("Conector de Calles", imagen)
             
-            # si ya elegimos 2 nodos, creamos la conexion
+            # Si ya se seleccionaron 2 nodos, crear la conexion
             if len(nodes_selected) == 2:
                 nodo_origen = nodes_selected[0]
                 nodo_destino = nodes_selected[1]
                 
-                # evitar conectar un nodo consigo mismo
+                # Evitar conectar un nodo consigo mismo
                 if nodo_origen != nodo_destino:
                     coord_origen = nodos_dict[nodo_origen]
                     coord_destino = nodos_dict[nodo_destino]
                     
-                    # calcular el peso (distancia Euclidiana)
+                    # Calcular el peso (distancia euclidiana)
                     peso = round(math.sqrt((coord_origen[0] - coord_destino[0])**2 + (coord_origen[1] - coord_destino[1])**2), 2)
                     
                     edges_saved.append([nodo_origen, nodo_destino, peso])
                     
-                    # dibujar la linea verde definitiva
+                    # Dibujar linea verde definitiva
                     cv2.line(imagen, coord_origen, coord_destino, (0, 255, 0), 2)
                     print(f"Conectado: {nodo_origen} <--> {nodo_destino} | Distancia: {peso}")
                 
-                # refrescar los colores de los nodos (quitar el amarillo)
+                # Refrescar los colores de los nodos
                 for nx, ny in [nodos_dict[nodo_origen], nodos_dict[nodo_destino]]:
                      cv2.circle(imagen, (nx, ny), 4, (0, 0, 255), -1)
                      
-                cv2.imshow("conector de calles", imagen)
+                cv2.imshow("Conector de Calles", imagen)
                 
                 nodes_selected = [] 
 
@@ -92,7 +93,7 @@ if imagen is None:
 
 for id_nodo, (nx, ny) in nodos_dict.items():
     cv2.circle(imagen, (nx, ny), 4, (0, 0, 255), -1)
-    #dibujar solo el numero (ej. "0" en vez de "Nodo_271") para no saturar la pantalla
+    # Dibujar solo el numero para no saturar la pantalla
     numero = id_nodo.split("_")[1] 
     cv2.putText(imagen, numero, (nx+5, ny-5), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1)
 
