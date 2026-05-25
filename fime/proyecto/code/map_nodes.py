@@ -16,15 +16,15 @@ from tkinter import simpledialog, messagebox
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MAP_FILE = os.path.join(BASE_DIR, "map.jpg")
-NODES_FILE = os.path.join(BASE_DIR, "nodos.csv")
+NODES_FILE = os.path.join(BASE_DIR, "nodes.csv")
 
 root = tk.Tk()
 root.withdraw()
 
-nodos = []
+nodes = []
 id_contador = 0
 
-def clic_nodos(event, x, y, flags, param):
+def clic_nodes(event, x, y, flags, param):
     global id_contador, imagen
     
     if event == cv2.EVENT_LBUTTONDOWN:
@@ -38,8 +38,8 @@ def clic_nodos(event, x, y, flags, param):
             nombre = simpledialog.askstring("Nombre del Lugar", "Escribe el nombre del lugar:")
             if not nombre: nombre = f"Lugar_{id_contador}" # Nombre genérico si se deja vacío
         
-        nodo_id = f"Nodo_{id_contador}"
-        nodos.append([nodo_id, x, y, tipo, nombre])
+        node_id = f"node_{id_contador}"
+        nodes.append([node_id, x, y, tipo, nombre])
         
         # dibujar en el mapa para referencia visual
         if tipo == "lugar":
@@ -48,13 +48,13 @@ def clic_nodos(event, x, y, flags, param):
             cv2.putText(imagen, nombre, (x + 10, y - 10), 
                         cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 0), 2)
         else:
-            # rojo pequeño para nodos de ruta (esquinas)
+            # rojo pequeño para nodes de ruta (esquinas)
             cv2.circle(imagen, (x, y), 3, (0, 0, 255), -1)
             cv2.putText(imagen, str(id_contador), (x + 5, y - 5), 
                         cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1)
 
         cv2.imshow("Mapeador Pro - GTA", imagen)
-        print(f"Registrado: {nodo_id} | Tipo: {tipo} | Nombre: {nombre}")
+        print(f"Registrado: {node_id} | Tipo: {tipo} | Nombre: {nombre}")
         id_contador += 1
 
 # cargar imagen
@@ -64,7 +64,7 @@ if imagen is None:
     exit()
 
 cv2.imshow("Mapeador Pro - GTA", imagen)
-cv2.setMouseCallback("Mapeador Pro - GTA", clic_nodos)
+cv2.setMouseCallback("Mapeador Pro - GTA", clic_nodes)
 
 print("INSTRUCCIONES:")
 print("1. Haz clic en el mapa.")
@@ -79,7 +79,7 @@ while True:
 with open(NODES_FILE, mode='w', newline='', encoding='utf-8') as file:
     writer = csv.writer(file)
     writer.writerow(["id", "x", "y", "tipo", "nombre"])
-    writer.writerows(nodos)
+    writer.writerows(nodes)
 
 cv2.destroyAllWindows()
-print(f"\n¡Éxito! Se han guardado {len(nodos)} nodos en '{NODES_FILE}'.")
+print(f"\n¡Éxito! Se han guardado {len(nodes)} nodes en '{NODES_FILE}'.")

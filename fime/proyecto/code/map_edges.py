@@ -16,8 +16,8 @@ import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MAP_FILE = os.path.join(BASE_DIR, "map.jpg")
 
-NODES_FILE = os.path.join(BASE_DIR, "nodos.csv")
-EDGES_FILE = os.path.join(BASE_DIR, "aristas.csv")
+NODES_FILE = os.path.join(BASE_DIR, "nodes.csv")
+EDGES_FILE = os.path.join(BASE_DIR, "edges.csv")
 
 nodos_dict = {}
 try:
@@ -43,7 +43,7 @@ def getCloserNode(x, y):
     return None
 
 
-def clic_aristas(event, x, y):
+def clic_edges(event, x, y):
     global nodes_selected, imagen
     
     if event == cv2.EVENT_LBUTTONDOWN:
@@ -97,7 +97,7 @@ for id_nodo, (nx, ny) in nodos_dict.items():
     cv2.putText(imagen, numero, (nx+5, ny-5), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1)
 
 cv2.imshow("Conector de Calles", imagen)
-cv2.setMouseCallback("Conector de Calles", clic_aristas)
+cv2.setMouseCallback("Conector de Calles", clic_edges)
 
 print("1. clic en un nodo de origen y luego en el nodo de destino")
 print("3. presionar 'q' en el teclado para GUARDAR y SALIR")

@@ -1,0 +1,202 @@
+"""
+LEONARDO DANIEL AVIÑA NERI - REFACTORIZACIÓN MODULAR
+Fecha: 06/05/2026 (dd/mm/aaaa)
+Universidad de Guanajuato - Campus Irapuato-Salamanca
+
+DESCRIPCIÓN DEL PROYECTO REFACTORIZADO
+======================================
+Este proyecto ha sido dividido en módulos independientes y reutilizables.
+
+MÓDULOS
+=======
+
+1. priority_queue.py
+   - Implementación de cola de prioridad desde cero (sin librerías externas)
+   - Utiliza heap binario con operaciones bubble-up y bubble-down
+   - Métodos: push(), pop(), is_empty(), peek(), size()
+   - Complejidad: O(log n) para push/pop
+
+2. graph.py
+   - Clase Graph con soporte para grafos dirigidos/no-dirigidos
+   - CRUD completo para nodos y aristas
+   - Algoritmos de búsqueda de rutas:
+     * Dijkstra: Encuentra la ruta más corta
+     * A*: Búsqueda heurística optimizada
+   
+   Heurísticas integradas (3 tipos):
+   - "euclidean": Distancia euclidiana √((x1-x2)² + (y1-y2)²)
+     → Mejor para mapas reales/continuos
+   - "manhattan": Distancia manhattan |x1-x2| + |y1-y2|
+     → Mejor para grillas (movimiento horizontal/vertical)
+   - "chebyshev": Distancia chebyshev max(|x1-x2|, |y1-y2|)
+     → Mejor para movimiento 8-direccional
+
+   Uso:
+   ```python
+   graph = Graph(directed=False)
+   graph.add_node('A', data=(0, 0))
+   graph.add_node('B', data=(1, 0))
+   graph.add_edge('A', 'B', weight=1.0)
+   
+   path, cost = graph.dijkstra('A', 'B')
+   path, cost = graph.a_star('A', 'B', heuristic="euclidean")
+   path, cost = graph.a_star('A', 'B', heuristic="manhattan")
+   path, cost = graph.a_star('A', 'B', heuristic="chebyshev")
+   ```
+
+3. ui.py
+   Contiene dos clases:
+
+   a) UIConfig
+      - Configuración centralizada de la interfaz
+      - Personalizable: tamaño, colores, archivos, zoom, escala
+      
+      Parámetros configurables:
+      - width, height: Dimensiones de la ventana
+      - map_file, nodes_file, edges_file: Rutas a archivos CSV/imagen
+      - bg_dark, bg_light, text_white, text_dark: Colores de fondo/texto
+      - accent_*: Colores de acentos (blue, green, red, yellow, lime)
+      - zoom_level: Nivel de zoom del mapa (1.0 = normal)
+      - metros_por_pixel: Factor de conversión distancia
+      - Estilos de fuente y tamaños de puntos
+      
+      Uso:
+      ```python
+      config = UIConfig()
+      config.set_window_size(1280, 720)
+      config.set_files("map.jpg", "nodes.csv", "edges.csv")
+      config.set_colors(bg_dark="#1a1a1a", accent_green="#0f0")
+      config.set_zoom(1.2)
+      config.set_scale(4.028)
+      ```
+
+   b) UIGps
+      - Interfaz gráfica completa para navegación GPS
+      - Se integra con objetos Graph para pathfinding
+      - Carga datos de archivos CSV
+      - Soporte para callbacks en eventos
+      
+      Uso:
+      ```python
+      root = tk.Tk()
+      config = UIConfig()
+      graph = Graph(directed=False)
+      
+      ui = UIGps(root, config=config, graph=graph)
+      ui.load_data()
+      ui.build_ui()
+      
+      # Callbacks opcionales
+      ui.set_on_route_found(lambda path, cost: print(f"Ruta: {path}"))
+      ui.set_on_route_not_found(lambda: print("Sin ruta"))
+      
+      root.mainloop()
+      ```
+
+4. main.py
+   - Punto de entrada de la aplicación
+   - Orquesta los módulos graph.py, ui.py y priority_queue.py
+   - Configura la UI y carga los datos del grafo
+   - Simple y fácil de entender
+
+
+FLUJO DE EJECUCIÓN
+==================
+
+main.py
+  └─> Crea UIConfig y lo personaliza
+  └─> Crea Graph (dirigido=False)
+  └─> Crea UIGps con config y graph
+  └─> Carga datos desde CSV
+  └─> Construye la interfaz gráfica
+  └─> Inicia tkinter mainloop
+        └─> Usuario selecciona origen/destino/algoritmo
+        └─> UIGps.execute_search() se ejecuta
+              └─> Llama a graph.dijkstra() o graph.a_star()
+              └─> graph usa priority_queue internamente
+              └─> Dibuja la ruta en el canvas
+
+
+ESTRUCTURA DE ARCHIVOS
+======================
+
+proyecto/code/
+├── main.py              # Punto de entrada
+├── graph.py             # Algoritmos de búsqueda + heurísticas
+├── priority_queue.py    # Implementación de heap personalizada
+├── ui.py                # Interfaz gráfica configurable
+├── nodes.csv            # Coordenadas y tipos de nodos
+├── edges.csv            # Aristas entre nodos
+└── map.jpg              # Imagen del mapa
+
+
+VENTAJAS DE ESTA REFACTORIZACIÓN
+================================
+
+✓ Modularidad: Cada componente tiene responsabilidad única
+✓ Reutilización: priority_queue.py puede usarse en otros proyectos
+✓ Configurabilidad: UIConfig permite personalizar todo sin tocar código
+✓ Heurísticas integradas: 3 opciones de búsqueda heurística en A*
+✓ Extensibilidad: Fácil agregar nuevas heurísticas a Graph
+✓ Mantenibilidad: Código limpio, bien documentado, fácil de debuggear
+✓ Escalabilidad: El patrón modular permite agregar features sin romper nada
+
+
+CÓMO EXTENDER EL PROYECTO
+==========================
+
+1. Agregar nueva heurística:
+   ```python
+   # En graph.py, agregar método:
+   def _heuristic_custom(self, u, v):
+       # tu lógica
+       return valor
+   
+   # Actualizar _get_heuristic_function:
+   heuristic_map = {
+       ...
+       "custom": self._heuristic_custom,
+   }
+   ```
+
+2. Cambiar colores/UI:
+   ```python
+   config.set_colors(
+       bg_dark="#000000",
+       accent_green="#00FF00"
+   )
+   ```
+
+3. Agregar algoritmo nuevo:
+   ```python
+   # En graph.py:
+   def bfs(self, start, goal):
+       # Implementar BFS
+       return path, cost
+   ```
+
+4. Personalizar comportamiento:
+   ```python
+   ui.set_on_route_found(callback_function)
+   ui.set_on_route_not_found(callback_function)
+   ```
+
+
+REQUISITOS
+==========
+
+- Python 3.7+
+- tkinter (usualmente incluido)
+- Pillow (PIL): pip install Pillow
+- Archivos CSV bien formateados (nodes.csv, edges.csv)
+- Imagen del mapa (map.jpg)
+
+
+NOTA IMPORTANTE
+===============
+
+El archivo priority_queue.py fue implementado desde cero sin usar
+heapq de Python para demostrar comprensión de estructuras de datos.
+Internamente usa un árbol binario con arrays y operaciones de bubble-up/down.
+
+"""

@@ -1,135 +1,287 @@
 """
-LEONARDO DANIEL AVI AVI NERI
-Fecha: 06/05/2026  (dd/mm/aaaa)
+LEONARDO DANIEL AVIÑA NERI
+Fecha: 06/05/2026 (dd/mm/aaaa)
 MAJOR: LIDIA
 Universidad de Guanajuato - Campus Irapuato-Salamanca
 Email: ld.avinaneri@ugto.mx
-UDA: 
-DESCRIPTION: 
+
+DESCRIPTION: Graph implementation with integrated heuristics for A* and Dijkstra
 """
 
-from heapq import heappush, heappop
 import math
+from priority_queue import PriorityQueue
+
 
 class Graph:
-    """Simple graph implementation with adjacency list.
-
-    - Nodes are arbitrary hashable values.
-    - `nodes` dict may store optional per-node data (for example coordinates).
-    - `adj` is a dict: node -> dict(neighbor -> weight).
+    """
+    Graph implementation with adjacency list.
+    
+    Features:
+    - Nodes are arbitrary hashable values
+    - Optional per-node data storage (e.g., coordinates)
+    - Multiple heuristics for pathfinding algorithms
+    - Support for directed and undirected graphs
+    
+    Heuristics available:
+    - "euclidean": Euclidean distance (for 2D coordinates)
+    - "manhattan": Manhattan distance (for 2D grid-based coords)
+    - "chebyshev": Chebyshev distance (max of coordinate differences)
     """
 
     def __init__(self, directed: bool = False):
+        """
+        Initialize graph.
+        
+        Args:
+            directed: If True, edges are directional. Default: False (undirected)
+        """
         self.adj = {}
         self.nodes = {}
         self.directed = directed
 
-    # CRUD para nodes
+    # ==================== NODE CRUD ====================
+    
     def add_node(self, node, data=None):
-        """Add a node. If `data` is provided, store it in `nodes`."""
+        """
+        Add a node to the graph.
+        
+        Args:
+            node: Node identifier (must be hashable)
+            data: Optional node data (typically coordinates like (x, y))
+        """
         if node not in self.adj:
             self.adj[node] = {}
         if data is not None:
             self.nodes[node] = data
 
     def get_node(self, node):
-        """Return node data or None if not present."""
+        """Get node data. Returns None if not present."""
         return self.nodes.get(node)
 
     def update_node(self, node, data):
-        """Update node data. Raises KeyError if node missing."""
+        """Update node data. Raises KeyError if node doesn't exist."""
         if node not in self.adj:
             raise KeyError(f"Node {node} does not exist")
         self.nodes[node] = data
 
     def delete_node(self, node):
-        """Remove node and its incident edges."""
+        """Remove node and all its incident edges."""
         if node not in self.adj:
             raise KeyError(f"Node {node} does not exist")
-        # remove outgoing
+        # Remove outgoing edges
         self.adj.pop(node)
-        # remove incoming
+        # Remove incoming edges
         for u in list(self.adj.keys()):
             if node in self.adj[u]:
                 self.adj[u].pop(node)
-        # remove data
+        # Remove node data
         self.nodes.pop(node, None)
 
-    # CRUD para edges
+    # ==================== EDGE CRUD ====================
+    
     def add_edge(self, u, v, weight: float = 1.0, bidirectional: bool = None):
-        """Add edge u->v with weight. If `bidirectional` is True add v->u.
-
-        If `bidirectional` is None, the graph's `directed` flag is used
-        (i.e., bidirectional = not directed).
+        """
+        Add edge between nodes.
+        
+        Args:
+            u: Source node
+            v: Destination node
+            weight: Edge weight (default: 1.0)
+            bidirectional: If True, add reverse edge too.
+                          If None, uses graph's directed setting.
         """
         if u not in self.adj:
             self.add_node(u)
         if v not in self.adj:
             self.add_node(v)
+        
         self.adj[u][v] = float(weight)
+        
         if bidirectional is None:
             bidirectional = not self.directed
+        
         if bidirectional:
             self.adj[v][u] = float(weight)
 
-    # Pathfinding algorithms
+    def get_edge(self, u, v):
+        """Get edge weight. Returns None if edge doesn't exist."""
+        if u in self.adj and v in self.adj[u]:
+            return self.adj[u][v]
+        return None
+
+    def delete_edge(self, u, v):
+        """Remove edge u->v."""
+        if u in self.adj and v in self.adj[u]:
+            self.adj[u].pop(v)
+
+    # ==================== HEURISTICS ====================
+    
+    def _heuristic_euclidean(self, u, v):
+        """
+        Euclidean distance heuristic for 2D space.
+        Suitable for any 2D environment.
+        
+        Formula: sqrt((x1-x2)^2 + (y1-y2)^2)
+        """
+        a = self.nodes.get(u)
+        b = self.nodes.get(v)
+        
+        if not isinstance(a, (list, tuple)) or not isinstance(b, (list, tuple)):
+            return 0.0
+        if len(a) < 2 or len(b) < 2:
+            return 0.0
+        
+        return math.sqrt((a[0] - b[0])**2 + (a[1] - b[1])**2)
+    
+    def _heuristic_manhattan(self, u, v):
+        """
+        Manhattan distance heuristic for grid-based movement.
+        Suitable for grid worlds where you can only move horizontally/vertically.
+        
+        Formula: |x1-x2| + |y1-y2|
+        """
+        a = self.nodes.get(u)
+        b = self.nodes.get(v)
+        
+        if not isinstance(a, (list, tuple)) or not isinstance(b, (list, tuple)):
+            return 0.0
+        if len(a) < 2 or len(b) < 2:
+            return 0.0
+        
+        return abs(a[0] - b[0]) + abs(a[1] - b[1])
+    
+    def _heuristic_chebyshev(self, u, v):
+        """
+        Chebyshev distance heuristic for diagonal movement.
+        Suitable for 8-directional movement (like chess king moves).
+        
+        Formula: max(|x1-x2|, |y1-y2|)
+        """
+        a = self.nodes.get(u)
+        b = self.nodes.get(v)
+        
+        if not isinstance(a, (list, tuple)) or not isinstance(b, (list, tuple)):
+            return 0.0
+        if len(a) < 2 or len(b) < 2:
+            return 0.0
+        
+        return max(abs(a[0] - b[0]), abs(a[1] - b[1]))
+    
+    def _get_heuristic_function(self, heuristic_type):
+        """
+        Get heuristic function by type name.
+        
+        Args:
+            heuristic_type: String name or callable
+                - "euclidean": Euclidean distance (default, best for real maps)
+                - "manhattan": Manhattan distance (grid-based)
+                - "chebyshev": Chebyshev distance (8-directional)
+                - callable: Custom function(u, v) -> float
+        
+        Returns:
+            Callable heuristic function
+        """
+        if callable(heuristic_type):
+            return heuristic_type
+        
+        heuristic_map = {
+            "euclidean": self._heuristic_euclidean,
+            "manhattan": self._heuristic_manhattan,
+            "chebyshev": self._heuristic_chebyshev,
+        }
+        
+        if heuristic_type in heuristic_map:
+            return heuristic_map[heuristic_type]
+        
+        # Default to Euclidean if unknown
+        return self._heuristic_euclidean
+
+    # ==================== PATHFINDING ====================
+    
     def dijkstra(self, start, goal):
-        """Dijkstra's algorithm. Returns (path_list, total_cost) or ([], inf)."""
+        """
+        Dijkstra's algorithm for shortest path.
+        
+        Args:
+            start: Starting node
+            goal: Goal node
+        
+        Returns:
+            Tuple (path_list, total_cost) or ([], inf) if no path exists
+        """
         if start not in self.adj or goal not in self.adj:
             return [], float('inf')
+        
         dist = {start: 0.0}
         prev = {}
-        pq = [(0.0, start)]
+        pq = PriorityQueue()
+        pq.push(start, 0.0)
         visited = set()
-        while pq:
-            d, u = heappop(pq)
-            if u in visited:
+        
+        while not pq.is_empty():
+            actual = pq.pop()
+            
+            if actual in visited:
                 continue
-            visited.add(u)
-            if u == goal:
+            
+            visited.add(actual)
+            
+            if actual == goal:
                 break
-            for v, w in self.adj[u].items():
-                nd = d + w
+            
+            if actual not in self.adj:
+                continue
+            
+            for v, w in self.adj[actual].items():
+                nd = dist[actual] + w
                 if nd < dist.get(v, float('inf')):
                     dist[v] = nd
-                    prev[v] = u
-                    heappush(pq, (nd, v))
+                    prev[v] = actual
+                    pq.push(v, nd)
+        
         if goal not in dist:
             return [], float('inf')
-        # reconstruct
+        
+        # Reconstruct path
         path = [goal]
         cur = goal
         while cur != start:
             cur = prev[cur]
             path.append(cur)
         path.reverse()
+        
         return path, dist[goal]
 
-    def a_star(self, start, goal, heuristic=None):
-        """A* search. heuristic(u, v) should estimate cost from u to v.
-
-        If no heuristic is provided and nodes store 2D coords as data (x,y),
-        Euclidean distance is used. Returns (path_list, total_cost) or ([], inf).
+    def a_star(self, start, goal, heuristic="euclidean"):
+        """
+        A* pathfinding algorithm.
+        
+        Args:
+            start: Starting node
+            goal: Goal node
+            heuristic: Heuristic type ("euclidean", "manhattan", "chebyshev")
+                      or custom callable function(u, v) -> float
+        
+        Returns:
+            Tuple (path_list, total_cost) or ([], inf) if no path exists
         """
         if start not in self.adj or goal not in self.adj:
             return [], float('inf')
-        # default heuristic: Euclidean if coordinates present
-        if heuristic is None:
-            def heuristic(u, v):
-                a = self.nodes.get(u)
-                b = self.nodes.get(v)
-                if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)) and len(a) >= 2 and len(b) >= 2:
-                    return math.hypot(a[0]-b[0], a[1]-b[1])
-                return 0.0
+        
+        heuristic_func = self._get_heuristic_function(heuristic)
+        
         gscore = {start: 0.0}
-        fscore = {start: heuristic(start, goal)}
-        pq = [(fscore[start], start)]
+        fscore = {start: heuristic_func(start, goal)}
+        pq = PriorityQueue()
+        pq.push(start, fscore[start])
         came_from = {}
         closed = set()
-        while pq:
-            f, u = heappop(pq)
-            if u == goal:
-                # reconstruct
+        
+        while not pq.is_empty():
+            actual = pq.pop()
+            
+            if actual == goal:
+                # Reconstruct path
                 path = [goal]
                 cur = goal
                 while cur != start:
@@ -137,43 +289,37 @@ class Graph:
                     path.append(cur)
                 path.reverse()
                 return path, gscore[goal]
-            if u in closed:
+            
+            if actual in closed:
                 continue
-            closed.add(u)
-            for v, w in self.adj[u].items():
-                tentative_g = gscore[u] + w
+            
+            closed.add(actual)
+            
+            if actual not in self.adj:
+                continue
+            
+            for v, w in self.adj[actual].items():
+                tentative_g = gscore[actual] + w
+                
                 if tentative_g < gscore.get(v, float('inf')):
-                    came_from[v] = u
+                    came_from[v] = actual
                     gscore[v] = tentative_g
-                    f = tentative_g + heuristic(v, goal)
-                    heappush(pq, (f, v))
+                    f = tentative_g + heuristic_func(v, goal)
+                    fscore[v] = f
+                    pq.push(v, f)
+        
         return [], float('inf')
 
+    # ==================== UTILITIES ====================
+    
     def __str__(self):
+        """String representation of graph."""
         parts = [f"Directed={self.directed}"]
-        for u in self.adj:
+        for u in sorted(self.adj.keys()):
             parts.append(f"{u} -> {self.adj[u]}")
         return "\n".join(parts)
 
+    def __repr__(self):
+        """Representation of graph."""
+        return f"Graph(directed={self.directed}, nodes={len(self.adj)}, edges={sum(len(neighbors) for neighbors in self.adj.values()) // (1 if self.directed else 2)})"
 
-def main():
-    """Demo and quick smoke test for the Graph class."""
-    g = Graph(directed=False)
-    # add nodes with 2D coordinates (for A* heuristic)
-    g.add_node('A', (0, 0))
-    g.add_node('B', (1, 0))
-    g.add_node('C', (1, 1))
-    g.add_node('D', (0, 1))
-    g.add_edge('A', 'B', 1)
-    g.add_edge('B', 'C', 1)
-    g.add_edge('C', 'D', 1)
-    g.add_edge('A', 'D', 2.5)
-    print('Graph:\n', g)
-    path_dij, cost_dij = g.dijkstra('A', 'C')
-    print('Dijkstra A->C:', path_dij, 'cost=', cost_dij)
-    path_astar, cost_astar = g.a_star('A', 'C')
-    print('A* A->C:', path_astar, 'cost=', cost_astar)
-
-
-if __name__ == "__main__":
-    main()
