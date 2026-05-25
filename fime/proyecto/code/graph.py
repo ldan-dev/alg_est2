@@ -14,16 +14,16 @@ from priority_queue import PriorityQueue
 
 
 class Graph:
-    """Grafo con soporte para nodos, aristas y busqueda de rutas."""
+    """Grafo con soporte para nodos, aristas y busqueda de rutas"""
 
     def __init__(self: 'Graph', directed: bool = False) -> None:
-        """Inicializa el grafo. Si directed=True, las aristas son direccionales."""
+        """Inicializa el grafo. Si directed=True, las aristas son direccionales"""
         self.adj = {}
         self.nodes = {}
         self.directed = directed
     
     def add_node(self: 'Graph', node, data=None) -> None:
-        """Agrega un nodo al grafo. Opcionalmente guarda datos como coordenadas."""
+        """Agrega un nodo al grafo. Opcionalmente guarda datos como coordenadas"""
         if node not in self.adj:
             self.adj[node] = {}
         if data is not None:

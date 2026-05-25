@@ -5,8 +5,8 @@ MAJOR: LIDIA
 Universidad de Guanajuato - Campus Irapuato-Salamanca
 Email: ld.avinaneri@ugto.mx
 
-Aplicacion principal de navegacion GPS.
-Punto de entrada del sistema de navegacion con grafos y busqueda de rutas.
+Aplicacion principal de navegacion GPS
+Punto de entrada del sistema de navegacion con grafos y busqueda de rutas
 """
 
 import tkinter as tk
@@ -15,10 +15,8 @@ from graph import Graph
 from ui import UIGps, UIConfig
 
 
-def main() -> None:
-    """Punto de entrada de la aplicacion GPS."""
+def main():
     
-    # Directorio base para las rutas de archivos
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
     
     config = UIConfig()
@@ -38,9 +36,9 @@ def main() -> None:
         accent_lime="#39FF14"
     )
     
-    config.set_window_size(1380, 720)
+    config.set_window_size(3500, 1920)
     
-    config.set_scale(4.028)
+    config.set_scale(2.5)
     
     graph = Graph(directed=False)
     
@@ -54,7 +52,7 @@ def main() -> None:
     for node_id, coords in ui.coordenadas.items():
         graph.add_node(node_id, data=coords)
     
-    # Agregar aristas - evitar duplicados
+    # agregar aristas - evitar duplicados
     seen_edges = set()
     for u in ui.grafo:
         for v, weight in ui.grafo[u].items():

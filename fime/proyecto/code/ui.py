@@ -24,6 +24,7 @@ class UIConfig:
         # Dimensiones de ventana
         self.width = 1280
         self.height = 720
+        self.use_custom_size = False
         
         # Archivos
         self.map_file = "map.jpg"
@@ -60,6 +61,7 @@ class UIConfig:
         """Establece las dimensiones de la ventana."""
         self.width = width
         self.height = height
+        self.use_custom_size = True
         
     def set_files(self: 'UIConfig', map_file: str, nodes_file: str, edges_file: str) -> None:
         """Establece las rutas de archivos CSV y mapa."""
@@ -78,8 +80,10 @@ class UIConfig:
         self.zoom_level = max(0.1, zoom_level)
         
     def set_scale(self: 'UIConfig', metros_por_pixel: float) -> None:
-        """Establece la conversion de metros por pixel."""
+        """Establece la escala en metros por pixel. También ajusta el zoom visual."""
+        default_scale = 4.028
         self.metros_por_pixel = metros_por_pixel
+        self.zoom_level = default_scale / metros_por_pixel
 
 
 class UIGps:
@@ -96,6 +100,7 @@ class UIGps:
         
         # Estructuras de datos
         self.coordenadas = {}
+        self.coordenadas_original = {}
         self.grafo = {}
         self.lugares_nombres = []
         self.nombre_a_id = {}
@@ -117,6 +122,11 @@ class UIGps:
         """Establece el objeto grafo para busqueda de rutas."""
         self.graph = graph
     
+    def scale_coordinates(self: 'UIGps') -> None:
+        """Escala todas las coordenadas según el nivel de zoom."""
+        for node_id, (x, y) in self.coordenadas_original.items():
+            self.coordenadas[node_id] = (int(x * self.config.zoom_level), int(y * self.config.zoom_level))
+    
     def load_data(self: 'UIGps') -> None:
         """Carga nodos y aristas desde archivos CSV."""
         base_dir = os.path.dirname(os.path.abspath(self.config.nodes_file))
@@ -137,6 +147,7 @@ class UIGps:
                     tipo = row['tipo']
                     nombre = row['nombre']
                     
+                    self.coordenadas_original[node_id] = (x, y)
                     self.coordenadas[node_id] = (x, y)
                     self.nodes_info[node_id] = {'tipo': tipo, 'nombre': nombre}
                     
@@ -247,17 +258,24 @@ class UIGps:
             
             self.img_mapa = ImageTk.PhotoImage(img_pil)
             self.canvas.create_image(0, 0, anchor=tk.NW, image=self.img_mapa)
-            self.root.geometry(f"{int(img_pil.width + self.config.panel_width)}x{int(img_pil.height)}")
+            
+            if not self.config.use_custom_size:
+                self.root.geometry(f"{int(img_pil.width + self.config.panel_width)}x{int(img_pil.height)}")
+            else:
+                self.root.geometry(f"{self.config.width}x{self.config.height}")
         except Exception as e:
             messagebox.showerror("Error", f"No se pudo cargar la imagen: {e}")
         
+        self.scale_coordinates()
         self.draw_initial_places()
     
     def draw_initial_places(self: 'UIGps') -> None:
-        """Dibuja todos los puntos de ubicacion inicial en el mapa."""
+        """Dibuja todos los puntos de ubicacion inicial en el mapa con sus nombres."""
         for node_id, coords in self.coordenadas.items():
             if self.nodes_info[node_id]['tipo'] == 'lugar':
                 x, y = coords
+                nombre = self.nodes_info[node_id].get('nombre', 'Sin nombre')
+                
                 self.canvas.create_oval(
                     x - self.config.point_radius,
                     y - self.config.point_radius,
@@ -265,6 +283,27 @@ class UIGps:
                     y + self.config.point_radius,
                     fill=self.config.accent_blue,
                     outline=self.config.text_white
+                )
+                
+                text_y = y - self.config.point_radius - 12
+                
+                for offset_x in [-1, 0, 1]:
+                    for offset_y in [-1, 0, 1]:
+                        if offset_x != 0 or offset_y != 0:
+                            self.canvas.create_text(
+                                x + offset_x,
+                                text_y + offset_y,
+                                text=nombre,
+                                fill="black",
+                                font=("Arial", 10, "bold")
+                            )
+                
+                self.canvas.create_text(
+                    x,
+                    text_y,
+                    text=nombre,
+                    fill=self.config.text_white,
+                    font=("Arial", 10, "bold")
                 )
     
     def execute_search(self: 'UIGps') -> None:
